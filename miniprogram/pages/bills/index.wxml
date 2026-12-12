@@ -1,0 +1,113 @@
+<view class="page">
+  <nav-bar title="账单" subtitle="收入 − 成本 = 净利润" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 300rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 160rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 160rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card error-card">
+      <text class="error-title">{{error}}</text>
+      <text class="sub">下拉可以重新加载。</text>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="body">
+      <!-- 汇总 -->
+      <view class="sum-card">
+        <view class="sum-top">
+          <text class="sum-label">净利润合计</text>
+          <view class="cur-switch">
+            <view class="cur-btn {{displayCur === 'USD' ? 'on' : ''}}" data-cur="USD" bindtap="switchCurrency">$ 美元</view>
+            <view class="cur-btn {{displayCur === 'CNY' ? 'on' : ''}}" data-cur="CNY" bindtap="switchCurrency">¥ 人民币</view>
+          </view>
+        </view>
+        <text class="sum-amount num {{summary.tone}}">{{summary.profit}}</text>
+        <text class="sum-meta">{{summary.billCount}} 张账单 · {{summary.orderCount}} 笔订单 · 利润率 {{summary.margin}}</text>
+
+        <view class="sum-split">
+          <view class="sum-part">
+            <text class="sum-part-label">账单收入</text>
+            <text class="sum-part-value num">{{summary.revenue}}</text>
+          </view>
+          <view class="sum-part">
+            <text class="sum-part-label">成本合计</text>
+            <text class="sum-part-value num">{{summary.cost}}</text>
+          </view>
+        </view>
+
+        <view class="rate-line {{rateStale ? 'warn' : ''}}">
+          <text class="rate-dot"></text>
+          <text class="rate-text">1 USD = ¥{{rate}} · {{rateMeta}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{!hasBills}}" class="card empty-card">
+        <text class="empty-title">还没有账单</text>
+        <text class="sub">把一段时间的订单收入和各项成本归到一起，直接算出净赚多少。</text>
+        <view class="btn btn-sm btn-primary empty-btn" bindtap="goNew">新建第一张账单</view>
+      </view>
+
+      <block wx:else>
+        <view class="section-head">
+          <text class="h2">账单列表</text>
+          <text class="sub">按更新时间排序</text>
+        </view>
+        <view class="bill-list">
+          <view
+            wx:for="{{rows}}"
+            wx:key="id"
+            class="bill-card"
+            data-id="{{item.id}}"
+            bindtap="goDetail"
+            hover-class="bill-hover"
+          >
+            <view class="bill-top">
+              <view class="bill-title-wrap">
+                <text class="bill-name">{{item.name}}</text>
+                <text wx:if="{{item.period}}" class="bill-period">{{item.period}}</text>
+              </view>
+              <text class="badge badge-neutral">{{item.orderCount}} 笔订单</text>
+            </view>
+
+            <text wx:if="{{item.note}}" class="bill-note ellipsis">{{item.note}}</text>
+
+            <view class="bill-figures">
+              <view class="figure">
+                <text class="figure-label">收入</text>
+                <text class="figure-value num">{{item.revenue}}</text>
+              </view>
+              <view class="figure">
+                <text class="figure-label">成本</text>
+                <text class="figure-value num muted">{{item.cost}}</text>
+              </view>
+              <view class="figure">
+                <text class="figure-label">净利润</text>
+                <text class="figure-value num {{item.profitTone}}">{{item.profit}}</text>
+              </view>
+            </view>
+
+            <view class="bill-foot">
+              <text class="bill-margin">利润率 {{item.margin}}</text>
+              <text class="bill-updated">更新于 {{item.updated}}</text>
+              <view class="bill-del" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="removeBill">删除</view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+
+  <!-- 新建账单：常驻右下角，列表滚到哪都能点 -->
+  <view class="fab" bindtap="goNew" hover-class="fab-hover" aria-role="button" aria-label="新建账单">
+    <view class="fab-icon">
+      <view class="fab-bar"></view>
+      <view class="fab-bar fab-bar-v"></view>
+    </view>
+  </view>
+</view>

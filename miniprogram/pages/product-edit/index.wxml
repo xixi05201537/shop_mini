@@ -1,0 +1,66 @@
+<view class="page">
+  <nav-bar title="{{isNew ? '新建商品' : '编辑商品'}}" />
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height:300rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card card-pad"><text class="error-title">{{error}}</text><button class="btn" bindtap="load">重新读取</button></view></view>
+  <block wx:else>
+    <view class="body editor">
+      <view class="card card-pad">
+        <text class="h2">基本信息</text>
+        <view class="field"><text class="field-label">商品名称 *</text><input class="input" value="{{form.product_name}}" data-key="product_name" bindinput="onField" placeholder="商品名称" /></view>
+        <view class="field"><text class="field-label">链接标识（slug）</text><input class="input" value="{{form.slug}}" data-key="slug" bindinput="onField" placeholder="留空由服务器生成" /></view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">商品图片</text><text class="field-hint">多图轮播，首张同步为封面</text>
+        <image-gallery id="product-images" value="{{images}}" disabled="{{saving}}" bindchange="onImages" bindbusy="onUploadBusy" />
+        <text class="subsection">图片浮动标签</text>
+        <view wx:for="{{badgeSlots}}" wx:key="key" class="badge-editor">
+          <text class="field-label">{{item.label}}</text>
+          <input class="input" value="{{form[item.key + '_icon']}}" data-key="{{item.key + '_icon'}}" bindinput="onField" placeholder="图标地址或 Emoji" />
+          <image-gallery compact="{{true}}" disabled="{{saving}}" data-key="{{item.key + '_icon'}}" bindchange="onBadgeImage" />
+          <input class="input" value="{{form[item.key + '_text']}}" data-key="{{item.key + '_text'}}" bindinput="onField" placeholder="标签文字" />
+        </view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">金额与数量</text>
+        <text class="field-hint">货币沿用后台设置：{{form.currency}}。点击金额设为默认。</text>
+        <view class="price-options"><view wx:for="{{prices}}" wx:key="amount" class="price-chip {{item.is_default ? 'on' : ''}}"><text data-index="{{index}}" bindtap="defaultPrice">{{item.amount}} {{item.is_default ? '· 默认' : '· 设默认'}}</text><text class="price-remove" data-index="{{index}}" catchtap="removePrice">×</text></view></view>
+        <view class="inline-row"><input class="input" type="digit" value="{{priceDraft}}" bindinput="onPriceDraft" placeholder="新增预设金额" /><button class="btn btn-sm" bindtap="addPrice">添加</button></view>
+        <view wx:if="{{!prices.length}}" class="field"><text class="field-label">默认金额</text><input class="input" type="digit" value="{{form.default_amount}}" data-key="default_amount" bindinput="onField" /></view>
+        <view class="two-fields">
+          <view class="field"><text class="field-label">默认数量</text><input class="input" type="number" value="{{form.default_quantity}}" data-key="default_quantity" bindinput="onField" /></view>
+          <view class="field"><text class="field-label">最大数量</text><input class="input" type="number" value="{{form.max_quantity}}" data-key="max_quantity" bindinput="onField" /></view>
+        </view>
+        <view class="switch-row"><text>允许自定义金额</text><switch checked="{{form.custom_amount_enabled}}" data-key="custom_amount_enabled" bindchange="toggleFlag" /></view>
+        <view wx:if="{{form.custom_amount_enabled}}" class="two-fields">
+          <view class="field"><text class="field-label">最小金额</text><input class="input" type="digit" value="{{form.min_amount}}" data-key="min_amount" bindinput="onField" /></view>
+          <view class="field"><text class="field-label">最大金额</text><input class="input" type="digit" value="{{form.max_amount}}" data-key="max_amount" bindinput="onField" /></view>
+        </view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">文案内容</text>
+        <view class="field"><text class="field-label">简短介绍</text><textarea class="textarea" maxlength="-1" value="{{form.description}}" data-key="description" bindinput="onField" placeholder="显示在商品页标题下方" /></view>
+        <view class="field"><text class="field-label">详情 Markdown</text>
+          <view class="markdown-tools"><text data-kind="heading" bindtap="insertMarkdown">标题</text><text data-kind="bold" bindtap="insertMarkdown">粗体</text><text data-kind="list" bindtap="insertMarkdown">列表</text><text data-kind="link" bindtap="insertMarkdown">链接</text><text data-kind="image" bindtap="insertMarkdown">图片</text></view>
+          <textarea class="textarea markdown" maxlength="-1" value="{{form.details_markdown}}" data-key="details_markdown" bindinput="onField" placeholder="## 商品详情" />
+          <button class="btn btn-sm" disabled="{{previewing}}" bindtap="previewMarkdown">{{previewing ? '预览加载中…' : '预览详情'}}</button>
+          <rich-text wx:if="{{previewHtml}}" class="markdown-preview" nodes="{{previewHtml}}" />
+        </view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">发布与客户信息</text>
+        <view class="switch-row"><text>启用商品</text><switch checked="{{form.status === 'published'}}" bindchange="toggleEnabled" /></view>
+        <view class="switch-row"><view><text>官网首页隐藏</text><text class="field-hint">隐藏后仍可通过商品链接访问</text></view><switch checked="{{form.hide_from_home}}" data-key="hide_from_home" bindchange="toggleFlag" /></view>
+        <view class="switch-row"><text>客户填写邮箱</text><switch checked="{{form.show_email_input}}" data-key="show_email_input" bindchange="toggleFlag" /></view>
+        <view class="switch-row"><text>客户填写昵称</text><switch checked="{{form.show_nickname_input}}" data-key="show_nickname_input" bindchange="toggleFlag" /></view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">其他现有设置</text><text class="field-hint">编辑时保留品牌、联系方式及后台原有配置。</text>
+        <view class="field"><text class="field-label">品牌名</text><input class="input" value="{{form.brand_name}}" data-key="brand_name" bindinput="onField" /></view>
+        <view class="field"><text class="field-label">首屏标题</text><input class="input" value="{{form.hero_title}}" data-key="hero_title" bindinput="onField" /></view>
+        <view class="field"><text class="field-label">首屏副标题</text><input class="input" value="{{form.hero_subtitle}}" data-key="hero_subtitle" bindinput="onField" /></view>
+        <view class="field"><text class="field-label">联系邮箱</text><input class="input" value="{{form.contact_email}}" data-key="contact_email" bindinput="onField" /></view>
+      </view>
+    </view>
+    <view class="action-bar"><button class="btn btn-primary" disabled="{{saving || uploading || !ready}}" loading="{{saving}}" bindtap="save">{{uploading ? '图片上传中…' : '保存商品'}}</button></view>
+  </block>
+</view>

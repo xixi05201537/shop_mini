@@ -1,0 +1,209 @@
+<view class="page">
+  <nav-bar title="账单凭证" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 120rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 480rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card card-pad">
+      <text class="error-title">{{error}}</text>
+      <view class="btn btn-sm" bindtap="loadVouchers">重新读取</view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 页头：说明 + 归属 -->
+    <view class="cred-head">
+      <text class="cred-title">凭证</text>
+      <text class="cred-sub">收据、转账截图、打包照片都放这里</text>
+      <view class="cred-owner">
+        <view class="owner-dot"></view>
+        <text class="owner-name ellipsis">{{billName}}</text>
+        <text class="owner-count num">{{totalCount}} 张</text>
+      </view>
+    </view>
+
+    <!-- 分类：横向滚动。长按可改名/删除 -->
+    <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="cats-inner">
+        <view
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="cat {{activeId === item.id ? 'on' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="switchCategory"
+        >
+          <text class="cat-name">{{item.name}}</text>
+          <text class="cat-num num">{{item.items.length}}</text>
+        </view>
+        <view class="cat add" bindtap="openNewCategory">＋ 新建分类</view>
+      </view>
+    </scroll-view>
+
+    <!-- 还没有分类 -->
+    <view wx:if="{{!categories.length}}" class="empty">
+      <view class="empty-ico">
+        <view class="folder-icon">
+          <view class="folder-tab"></view>
+        </view>
+      </view>
+      <text class="empty-t">还没有分类</text>
+      <text class="empty-d">先建一个分类，比如「运费」「采购」，再把收据照片传进去。</text>
+      <view class="btn btn-sm btn-primary empty-btn" bindtap="openNewCategory">新建第一个分类</view>
+    </view>
+
+    <!-- 有分类但当前分类没图 -->
+    <view wx:elif="{{!items.length}}" class="empty">
+      <view class="empty-ico">
+        <view class="folder-icon">
+          <view class="folder-tab"></view>
+        </view>
+      </view>
+      <text class="empty-t">「{{activeName}}」还没有图片</text>
+      <text class="empty-d">拍一张收据，或者从相册、资源库里选。</text>
+      <view class="btn btn-sm btn-primary empty-btn" bindtap="pickSource">上传图片</view>
+    </view>
+
+    <!-- 图片网格 -->
+    <scroll-view wx:else class="grid-scroll" scroll-y>
+      <view class="grid">
+        <view
+          wx:for="{{items}}"
+          wx:key="id"
+          class="cell"
+          data-index="{{index}}"
+          bindtap="previewImage"
+        >
+          <image src="{{item.src}}" mode="aspectFill" lazy-load />
+        </view>
+        <view class="cell add" bindtap="pickSource">
+          <text class="cell-plus">＋</text>
+          <text>上传</text>
+        </view>
+      </view>
+      <view class="grid-note">
+        <text>{{activeName}} 共 {{activeCount}} 张</text>
+        <text wx:if="{{activeId}}" class="grid-note-act" bindtap="openRenameCategory">改名 / 删除分类</text>
+      </view>
+    </scroll-view>
+
+    <!-- 上传进度：整体百分比 + 每张的状态点 -->
+    <view wx:if="{{uploading}}" class="upload-bar">
+      <view class="upload-head">
+        <text class="upload-text">正在上传 {{uploadDone}} / {{uploadTotal}}</text>
+        <text class="upload-pct num">{{uploadPercent}}%</text>
+      </view>
+      <view class="upload-track">
+        <view class="upload-fill" style="width: {{uploadPercent}}%"></view>
+      </view>
+      <view class="upload-dots">
+        <view
+          wx:for="{{uploadItems}}"
+          wx:key="index"
+          class="udot {{item.status}}"
+          style="{{item.status === 'uploading' ? 'background: linear-gradient(90deg, var(--accent) ' + item.progress + '%, rgba(166,38,96,.18) ' + item.progress + '%)' : ''}}"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 有失败：留在页面上让用户重试，并写明原因 -->
+    <view wx:if="{{!uploading && uploadFailed.length}}" class="upload-bar failed">
+      <view class="upload-head">
+        <text class="upload-text">{{uploadFailed.length}} 张没有上传成功</text>
+        <text class="retry-link" bindtap="retryFailed">重试</text>
+        <text class="dismiss-link" bindtap="dismissFailed">忽略</text>
+      </view>
+      <!-- 具体原因：域名没配、证书问题都会在这里显示出来 -->
+      <text wx:if="{{uploadError}}" class="upload-error">{{uploadError}}</text>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="action-bar">
+      <button class="btn btn-primary action-main" disabled="{{uploading || !activeId}}" bindtap="pickSource">
+        {{uploading ? '上传中…' : '拍照或选图上传'}}
+      </button>
+      <button class="btn action-lib" disabled="{{uploading || !activeId}}" bindtap="openLibrary">资源库</button>
+    </view>
+  </block>
+
+  <!-- 新建 / 改名分类 -->
+  <view wx:if="{{sheet}}" class="sheet-mask" bindtap="closeSheet" catchtouchmove="noop"></view>
+  <view wx:if="{{sheet}}" class="mini-sheet">
+    <text class="sheet-title">{{sheet === 'new' ? '新建分类' : '改名'}}</text>
+    <input
+      class="sheet-input"
+      maxlength="20"
+      value="{{sheetValue}}"
+      placeholder="例如：运费、采购、打包"
+      placeholder-class="sheet-ph"
+      focus="{{!!sheet}}"
+      bindinput="onSheetInput"
+      bindconfirm="submitSheet"
+    />
+    <text wx:if="{{sheetError}}" class="sheet-error">{{sheetError}}</text>
+    <view class="sheet-acts">
+      <button class="btn btn-primary" bindtap="submitSheet">确定</button>
+      <button class="btn" bindtap="closeSheet">取消</button>
+    </view>
+    <view wx:if="{{sheet === 'rename'}}" class="sheet-danger" bindtap="removeCategory">删除这个分类</view>
+  </view>
+
+  <!-- 大图查看：顶部不放任何可点元素（状态栏和胶囊会拦点击），操作全放底部 -->
+  <view wx:if="{{viewerOpen}}" class="viewer">
+    <view class="viewer-body">
+      <image src="{{viewerSrc}}" mode="aspectFit" />
+    </view>
+
+    <view class="viewer-bar">
+      <view class="viewer-meta">
+        <text class="viewer-title ellipsis">{{activeName}} · {{viewerIndex + 1}} / {{items.length}}</text>
+      </view>
+      <view class="viewer-acts">
+        <view class="vbtn ghost {{viewerIndex <= 0 ? 'off' : ''}}" bindtap="viewerPrev">上一张</view>
+        <view class="vbtn ghost {{viewerIndex >= items.length - 1 ? 'off' : ''}}" bindtap="viewerNext">下一张</view>
+        <view class="vbtn danger" bindtap="removeCurrentImage">删除</view>
+        <view class="vbtn primary" bindtap="closeViewer">完成</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 资源库 -->
+  <view wx:if="{{libraryOpen}}" class="sheet-mask" bindtap="closeLibrary" catchtouchmove="noop"></view>
+  <view wx:if="{{libraryOpen}}" class="library">
+    <view class="library-head">
+      <text class="sheet-title">从资源库选</text>
+      <text class="library-close" bindtap="closeLibrary">关闭</text>
+    </view>
+    <view class="library-search">
+      <input
+        class="sheet-input"
+        value="{{librarySearch}}"
+        placeholder="搜索文件名"
+        placeholder-class="sheet-ph"
+        bindinput="onLibrarySearch"
+        bindconfirm="searchLibrary"
+      />
+      <button class="btn btn-sm" bindtap="searchLibrary">{{libraryBusy ? '查询中…' : '搜索'}}</button>
+    </view>
+    <text wx:if="{{libraryError}}" class="sheet-error">{{libraryError}}</text>
+    <scroll-view class="library-scroll" scroll-y bindscrolltolower="moreLibrary">
+      <view class="library-grid">
+        <view
+          wx:for="{{library}}"
+          wx:key="id"
+          class="library-item"
+          data-url="{{item.url}}"
+          bindtap="pickFromLibrary"
+        >
+          <image src="{{item.src}}" mode="aspectFill" lazy-load />
+        </view>
+      </view>
+      <view wx:if="{{!library.length && !libraryBusy}}" class="library-empty">没有匹配的图片</view>
+      <view wx:if="{{library.length}}" class="library-note">
+        已显示 {{library.length}} / {{libraryTotal}}
+      </view>
+    </scroll-view>
+  </view>
+</view>

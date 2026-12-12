@@ -1,0 +1,77 @@
+<view class="page">
+  <nav-bar title="{{campaign.name || '抽奖活动'}}" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 240rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view class="body">
+      <view class="card card-pad">
+        <view class="l1">
+          <text class="title">{{campaign.name}}</text>
+          <text class="badge badge-{{campaign.status === 'active' ? 'paid' : campaign.status === 'paused' ? 'neutral' : 'draft'}}">
+            {{campaign.status === 'active' ? '进行中' : campaign.status === 'paused' ? '已暂停' : '草稿'}}
+          </text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">触发方式</text>
+          <text class="kv-val">{{campaign.trigger_type === 'order' ? '绑定订单付款' : '仅独立链接'}}</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">最低金额</text>
+          <text class="kv-val num">${{campaign.order_min_amount}}</text>
+        </view>
+      </view>
+
+      <view class="tabs">
+        <view class="tab {{tab === 'prizes' ? 'on' : ''}}" data-tab="prizes" bindtap="switchTab">奖品 {{prizes.length}}</view>
+        <view class="tab {{tab === 'links' ? 'on' : ''}}" data-tab="links" bindtap="switchTab">链接 {{links.length}}</view>
+        <view class="tab {{tab === 'draws' ? 'on' : ''}}" data-tab="draws" bindtap="switchTab">记录 {{draws.length}}</view>
+      </view>
+
+      <view wx:if="{{tab === 'prizes'}}" class="card">
+        <view wx:if="{{!prizes.length}}" class="empty">还没有配置奖品</view>
+        <view wx:for="{{prizes}}" wx:key="id" class="prize">
+          <view class="prize-main">
+            <view class="prize-l1">
+              <text class="prize-name">{{item.name}}</text>
+              <text class="badge {{item.enabled ? 'badge-paid' : 'badge-neutral'}}">{{item.enabled ? '启用' : '停用'}}</text>
+            </view>
+            <view class="prize-meta">
+              <text>权重 {{item.weight}}</text>
+              <text>库存 {{item.stockText}}</text>
+              <text wx:if="{{item.percent}}">已发 {{item.percent}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'links'}}" class="card">
+        <view wx:if="{{!links.length}}" class="empty">还没有生成独立链接</view>
+        <view wx:for="{{links}}" wx:key="id" class="link-row">
+          <view class="link-main">
+            <text class="link-label">{{item.label}}</text>
+            <text class="link-meta">{{item.statusText}}{{item.prizeName ? ' · ' + item.prizeName : ''}}</text>
+          </view>
+          <view class="btn btn-sm" data-token="{{item.token}}" bindtap="copyLink">链接</view>
+        </view>
+      </view>
+
+      <view wx:else class="card">
+        <text class="field-hint">仅显示最近最多 100 条抽奖记录</text>
+        <view wx:if="{{!draws.length}}" class="empty">还没有抽奖记录</view>
+        <view wx:for="{{draws}}" wx:key="id" class="draw">
+          <view class="draw-main">
+            <view class="draw-l1">
+              <text class="draw-prize">{{item.prizeName}}</text>
+              <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+            </view>
+            <text class="draw-meta">{{item.orderNo}} · {{item.time}}</text>
+          </view>
+          <view wx:if="{{item.canRetry}}" class="btn btn-sm btn-danger" data-id="{{item.id}}" bindtap="retry">重试</view>
+        </view>
+      </view>
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+</view>

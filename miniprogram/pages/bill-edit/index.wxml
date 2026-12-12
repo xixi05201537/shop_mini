@@ -1,0 +1,310 @@
+<view class="page">
+  <nav-bar title="{{isNew ? '新建账单' : '编辑账单'}}" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 160rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 300rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card card-pad">
+      <text class="error-title">{{error}}</text>
+      <view class="btn btn-sm" bindtap="loadBill">重新读取</view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <!-- 展开时点这里（结算条以外的区域）收起，像点弹窗外侧一样 -->
+    <view wx:if="{{sumOpen}}" class="sum-mask" bindtap="toggleSum" catchtouchmove="noop"></view>
+
+    <!-- 常驻结算条：点上半部分展开／收起 -->
+    <view class="sum-bar {{sumOpen ? 'on' : ''}}">
+      <view class="sum-head" bindtap="toggleSum">
+        <view class="sum-top">
+          <text class="sum-label">净利润</text>
+          <text class="sum-value num {{view.profitTone}}">{{view.profit}}</text>
+          <view class="sum-tags">
+            <text class="sum-margin num">{{view.margin}}</text>
+            <view class="sum-caret"></view>
+          </view>
+        </view>
+        <view class="sum-meta">
+          <view class="sum-meta-item">收入 <text class="num">{{view.revenue}}</text></view>
+          <view class="sum-meta-item">成本 <text class="num">{{view.cost}}</text></view>
+          <view class="sum-meta-item">每单 <text class="num">{{view.avgPerOrder}}</text></view>
+        </view>
+      </view>
+
+      <view class="sum-body">
+        <view class="sum-body-in">
+          <view class="sum-body-head">
+            <text class="sum-formula">收入 − 成本 = 净利润</text>
+            <view class="cur-sw">
+              <view class="cur-sw-btn {{displayCur === 'USD' ? 'on' : ''}}" data-cur="USD" catchtap="switchCurrency">$ 美元</view>
+              <view class="cur-sw-btn {{displayCur === 'CNY' ? 'on' : ''}}" data-cur="CNY" catchtap="switchCurrency">¥ 人民币</view>
+            </view>
+          </view>
+
+          <view class="sline"><text>订单收入</text><text class="num">{{view.orderRevenue}}</text></view>
+          <view class="sline"><text>其他收入</text><text class="num">{{view.otherIncome}}</text></view>
+          <view class="sline minus"><text>成本合计</text><text class="num">−{{view.cost}}</text></view>
+
+          <view class="sdiv"></view>
+
+          <view class="sline"><text>利润率</text><text class="num">{{view.margin}}</text></view>
+          <view class="sbar">
+            <view class="sbar-fill {{view.profitTone}}" style="width: {{view.marginBar}}%"></view>
+          </view>
+          <view class="sline"><text>平均每单</text><text class="num">{{view.avgPerOrder}}</text></view>
+          <view class="sline">
+            <text>汇率</text>
+            <text class="num sline-rate {{rateStale ? 'warn' : ''}}">{{rate > 0 ? '1 USD = ¥' + rate : '汇率暂不可用'}}</text>
+          </view>
+
+          <block wx:if="{{view.hasBreakdown}}">
+            <view class="sdiv"></view>
+            <text class="sum-sub-title">成本构成</text>
+            <view wx:for="{{view.breakdown}}" wx:key="name" class="bd">
+              <view class="bd-line">
+                <text class="bd-n ellipsis">{{item.name}}</text>
+                <text class="bd-v num">{{item.usdText}}</text>
+                <text class="bd-p num">{{item.pctText}}</text>
+              </view>
+              <text wx:if="{{item.original && displayCur !== 'CNY'}}" class="bd-o">原币 {{item.original}}</text>
+            </view>
+          </block>
+
+          <text class="shint">账单只记录数据，不会改动订单的支付状态。已有账单沿用保存时的汇率。</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 唯一滚动区 -->
+    <scroll-view class="scroll" scroll-y enable-flex>
+      <view class="scroll-inner">
+        <!-- 基本信息 -->
+        <view class="blk">
+          <view class="row">
+            <text class="row-label">名称</text>
+            <input
+              class="row-input"
+              maxlength="120"
+              value="{{form.name}}"
+              data-key="name"
+              bindinput="onField"
+              placeholder="例如：12 月上半月 · 樱花立牌"
+            />
+          </view>
+          <view class="row">
+            <text class="row-label">周期</text>
+            <view class="date-wrap">
+              <picker mode="date" value="{{form.period_start}}" data-key="period_start" bindchange="onDate">
+                <text class="date-val num">{{form.period_start || '不限'}}</text>
+              </picker>
+              <text class="date-sep">→</text>
+              <picker mode="date" value="{{form.period_end}}" data-key="period_end" bindchange="onDate">
+                <text class="date-val num">{{form.period_end || '不限'}}</text>
+              </picker>
+            </view>
+            <view class="date-x" bindtap="clearDates">✕</view>
+          </view>
+          <view class="row">
+            <text class="row-label">备注</text>
+            <input
+              class="row-input"
+              maxlength="1000"
+              value="{{form.note}}"
+              data-key="note"
+              bindinput="onField"
+              placeholder="口径、运费说明，选填"
+            />
+          </view>
+        </view>
+
+        <!-- 收入 -->
+        <view class="blk">
+          <view class="blk-head">
+            <text class="blk-title">收入</text>
+            <text class="blk-tag">{{selected.length}} 笔订单</text>
+            <view class="blk-act" bindtap="openSheet">查看订单 ›</view>
+          </view>
+
+          <view class="inc-row">
+            <text class="inc-name">关联订单实收</text>
+            <text class="inc-amt num">{{view.orderRevenue}}</text>
+          </view>
+
+          <view class="inc-row">
+            <text class="inc-name">其他收入</text>
+            <input
+              class="inc-input num"
+              type="digit"
+              value="{{form.other_income}}"
+              bindinput="onIncomeInput"
+              placeholder="0.00"
+            />
+            <view class="cur-chip" data-kind="income" bindtap="setOtherIncomeCurrency">{{form.other_income_currency}}</view>
+          </view>
+
+          <view class="inc-total">
+            <text>收入合计</text>
+            <text class="num">{{view.revenue}}</text>
+          </view>
+        </view>
+
+        <!-- 成本 -->
+        <view class="blk">
+          <view class="blk-head">
+            <text class="blk-title">成本</text>
+            <text class="blk-tag">{{view.costCount}}</text>
+          </view>
+
+          <view class="cost-list">
+            <view wx:if="{{!costs.length}}" class="cost-empty">
+              还没有成本项，点上面任意常用名称即可添加。
+            </view>
+
+            <view
+              wx:for="{{costs}}"
+              wx:key="index"
+              class="cost-row {{removingIndex === index ? 'out' : ''}}"
+            >
+              <view class="cost-main">
+                <input
+                  class="cost-name"
+                  value="{{item.name}}"
+                  data-index="{{index}}"
+                  data-key="name"
+                  bindinput="onCost"
+                  placeholder="名称"
+                />
+                <input
+                  class="cost-amt num"
+                  type="digit"
+                  value="{{item.amount}}"
+                  data-index="{{index}}"
+                  data-key="amount"
+                  bindinput="onCost"
+                  focus="{{focusIndex === index}}"
+                  bindblur="onAmountBlur"
+                  placeholder="0.00"
+                />
+                <view class="cost-cur" data-index="{{index}}" bindtap="setCostCurrency">{{item.currency}}</view>
+                <view class="cost-del" data-index="{{index}}" bindtap="removeCost">✕</view>
+              </view>
+              <view class="cost-meta">
+                <input
+                  class="cost-note"
+                  value="{{item.note}}"
+                  data-index="{{index}}"
+                  data-key="note"
+                  bindinput="onCost"
+                  placeholder="备注（选填）"
+                />
+                <text wx:if="{{view.costConvert[index] && displayCur !== 'CNY'}}" class="cost-conv">≈ {{view.costConvert[index]}}</text>
+              </view>
+            </view>
+          </view>
+
+          <scroll-view class="presets" scroll-x enable-flex>
+            <view class="presets-inner">
+              <view
+                wx:for="{{presets}}"
+                wx:key="*this"
+                class="preset"
+                data-name="{{item}}"
+                bindtap="addPreset"
+              >＋ {{item}}</view>
+            </view>
+          </scroll-view>
+
+          <view class="add-row" bindtap="addCost">＋ 添加一行成本</view>
+
+          <view class="cost-total-line">
+            <text>成本合计</text>
+            <text class="num">−{{view.cost}}</text>
+          </view>
+        </view>
+
+        <view class="safe-bottom-action"></view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部操作条 -->
+    <view class="action-bar">
+      <button class="btn btn-primary action-save" disabled="{{saving}}" loading="{{saving}}" bindtap="save">保存账单</button>
+      <!-- 账单凭证：独立页面，右上角角标是已有凭证张数 -->
+      <button wx:if="{{!isNew}}" class="action-folder" bindtap="openVouchers" aria-label="账单凭证">
+        <view class="folder-mini">
+          <view class="folder-mini-tab"></view>
+        </view>
+        <text wx:if="{{voucherCount > 0}}" class="folder-badge num">{{voucherCount > 99 ? '99+' : voucherCount}}</text>
+      </button>
+      <button wx:if="{{!isNew}}" class="action-del" bindtap="removeBill" aria-label="删除账单">
+        <view class="trash">
+          <view class="trash-lid"></view>
+          <view class="trash-body"></view>
+        </view>
+      </button>
+    </view>
+
+    <!-- 订单抽屉 -->
+    <view class="sheet-mask {{sheetOpen ? 'on' : ''}}" bindtap="closeSheet"></view>
+    <view class="order-sheet {{sheetOpen ? 'on' : ''}}">
+      <view class="sheet-grab"></view>
+      <view class="sheet-head">
+        <text class="sheet-title">关联订单</text>
+        <view class="sheet-close" bindtap="closeSheet">关闭</view>
+      </view>
+
+      <view class="sheet-search">
+        <input
+          class="sheet-search-input"
+          value="{{orderQuery}}"
+          placeholder="搜索订单号 / 商品 / 买家昵称 / 邮箱"
+          confirm-type="search"
+          bindinput="onOrderQuery"
+          bindconfirm="searchOrders"
+        />
+        <view class="sheet-search-btn" bindtap="searchOrders">{{orderLoading ? '查询中…' : '搜索'}}</view>
+      </view>
+
+      <view wx:if="{{selected.length}}" class="sel-chips">
+        <view wx:for="{{selected}}" wx:key="order_id" class="sel-chip">
+          <text class="num">{{item.order_no}}</text>
+          <view class="sel-chip-x" data-id="{{item.order_id}}" bindtap="removeSelected">✕</view>
+        </view>
+      </view>
+
+      <scroll-view class="order-scroll" scroll-y>
+        <view wx:if="{{orderLoading && !candidates.length}}" class="order-empty">正在查询已支付订单…</view>
+        <view wx:elif="{{!candidates.length}}" class="order-empty">没有匹配的已支付订单</view>
+
+        <view
+          wx:for="{{candidates}}"
+          wx:key="order_id"
+          class="order-item {{item.checked ? 'on' : ''}}"
+          data-id="{{item.order_id}}"
+          bindtap="toggleOrder"
+        >
+          <view class="ocheck {{item.checked ? 'on' : ''}}"></view>
+          <view class="omain">
+            <view class="oline1">
+              <text class="ono num">{{item.order_no}}</text>
+              <text class="oamt num">{{item.netText}}</text>
+            </view>
+            <view class="oline2">
+              <text class="ellipsis">{{item.product_name || '未命名商品'}}</text>
+              <text class="ellipsis">{{item.buyer || '未填写昵称'}}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="sheet-foot">
+        <text class="sheet-sum">已选 <text class="num">{{selected.length}}</text> 笔 · 实收 <text class="num">{{view.orderRevenue}}</text></text>
+        <view class="sheet-done" bindtap="closeSheet">确定</view>
+      </view>
+    </view>
+  </block>
+</view>

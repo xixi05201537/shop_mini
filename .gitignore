@@ -1,0 +1,12 @@
+node_modules/
+.tmp/
+
+# 开发者工具的本机私有配置（含本机路径与编译偏好）
+miniprogram/project.private.config.json
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

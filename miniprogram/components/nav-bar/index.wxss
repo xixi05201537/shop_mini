@@ -1,0 +1,76 @@
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background: #fffaf8;
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  gap: 12rpx;
+}
+.nav-side {
+  width: 96rpx;
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.nav-left {
+  justify-content: flex-start;
+  height: 72rpx;
+  border-radius: 22rpx;
+}
+.nav-text {
+  width: auto;
+  padding: 0 16rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #a62660;
+}
+.nav-right {
+  width: auto;
+  min-width: 96rpx;
+  justify-content: flex-end;
+}
+.nav-hover {
+  background: #fdf3f6;
+}
+/* 返回箭头：用边框画，避免依赖图标字体 */
+.chev {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #2a1620;
+  border-bottom: 4rpx solid #2a1620;
+  transform: rotate(45deg);
+  margin-left: 8rpx;
+  border-radius: 2rpx;
+}
+.nav-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.nav-title-text {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2a1620;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nav-subtitle {
+  font-size: 22rpx;
+  color: #8b7580;
+  margin-top: 2rpx;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

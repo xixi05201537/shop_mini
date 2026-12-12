@@ -1,0 +1,113 @@
+<view class="page">
+  <view class="header">
+    <view class="header-top">
+      <view>
+        <text class="kicker">共 {{total}} 条{{archived ? ' · 含归档' : ''}}</text>
+        <text class="header-title">订单</text>
+      </view>
+      <view class="header-actions">
+        <button class="icon-btn archive-btn" bindtap="archiveStale" disabled="{{archiving}}">
+          <text class="icon-text">{{archiving ? '归档中…' : '归档未支付订单'}}</text>
+        </button>
+        <view class="icon-btn {{archived ? 'on' : ''}}" bindtap="toggleArchived">
+          <text class="icon-text">{{archived ? '含归档' : '显示归档'}}</text>
+        </view>
+        <view class="icon-btn" bindtap="goStats">
+          <text class="icon-text">统计</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索 -->
+    <view class="search">
+      <view class="search-icon"></view>
+      <input
+        class="search-input"
+        value="{{searchInput}}"
+        placeholder="订单号 / 邮箱 / 昵称 / IP"
+        placeholder-class="search-ph"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="applySearch"
+      />
+      <view wx:if="{{searchInput}}" class="search-clear" bindtap="clearSearch">×</view>
+    </view>
+
+    <!-- 筛选 -->
+    <scroll-view class="chips" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view
+        wx:for="{{filters}}"
+        wx:key="key"
+        class="chip {{activeFilter === item.key ? 'on' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchFilter"
+      >
+        <text>{{item.label}}</text>
+        <text class="chip-count">{{item.count}}</text>
+      </view>
+      <view wx:if="{{archived}}" class="chip chip-note">含归档订单</view>
+    </scroll-view>
+  </view>
+
+  <!-- 骨架 -->
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 150rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 150rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 150rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 150rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card error-card">
+      <text class="error-title">{{error}}</text>
+      <text class="sub">下拉可以重新加载。</text>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view wx:if="{{!rows.length}}" class="empty">
+      <block wx:if="{{searched}}">没有匹配「{{search}}」的订单</block>
+      <block wx:else>这个筛选下还没有订单</block>
+    </view>
+
+    <view wx:if="{{rows.length}}" class="list card">
+      <view
+        wx:for="{{rows}}"
+        wx:key="id"
+        class="row"
+        data-id="{{item.id}}"
+        bindtap="goDetail"
+        hover-class="row-hover"
+      >
+        <view class="row-main">
+          <view class="row-l1">
+            <text class="row-no num">{{item.no}}</text>
+            <text class="row-buyer ellipsis">{{item.buyerName}}</text>
+            <text class="row-amount num">{{item.amount}}</text>
+          </view>
+          <view class="row-l2">
+            <text class="row-product ellipsis">{{item.product}} ×{{item.quantity}}</text>
+            <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+          </view>
+          <view class="row-l3">
+            <text wx:if="{{item.buyerEmail}}" class="row-email ellipsis">{{item.buyerEmail}}</text>
+            <text class="row-time num">{{item.time}}</text>
+          </view>
+          <view wx:if="{{item.hasRefund || item.archived}}" class="row-tags">
+            <text wx:if="{{item.hasRefund}}" class="badge badge-refunded">已退 {{item.refundedAmount}}</text>
+            <text wx:if="{{item.archived}}" class="row-archived">已归档</text>
+          </view>
+          <text wx:if="{{item.payerNote}}" class="row-note">付款人备注：{{item.payerNote}}</text>
+          <text wx:if="{{item.orderNote}}" class="row-note">订单备注：{{item.orderNote}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{rows.length}}" class="pager">
+      <text wx:if="{{loadingMore}}">加载中…</text>
+      <text wx:else>{{pageText}}</text>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </block>
+</view>

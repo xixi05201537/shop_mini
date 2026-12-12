@@ -1,0 +1,28 @@
+.l1 { display: flex; align-items: center; gap: 14rpx; }
+.title { flex: 1; min-width: 0; font-size: 32rpx; font-weight: 800; }
+.kv {
+  display: flex; align-items: center; gap: 16rpx;
+  padding-top: 16rpx; margin-top: 16rpx;
+  border-top: 1rpx solid #faf3f6; font-size: 25rpx;
+}
+.kv-key { color: #8b7580; width: 160rpx; flex: none; }
+.kv-val { flex: 1; text-align: right; font-weight: 600; }
+.tabs { display: flex; gap: 8rpx; margin: 20rpx 0 16rpx; }
+.tab {
+  flex: 1; text-align: center; padding: 16rpx 0; border-radius: 18rpx;
+  font-size: 25rpx; font-weight: 600; color: #5b414d;
+  background: #fff; border: 1rpx solid #f0dde3;
+}
+.tab.on { background: #2a1620; border-color: #2a1620; color: #fff; }
+.prize, .link-row, .draw { padding: 22rpx 26rpx; display: flex; align-items: center; gap: 16rpx; }
+.prize + .prize, .link-row + .link-row, .draw + .draw { border-top: 1rpx solid #f0dde3; }
+.prize-main, .link-main, .draw-main { flex: 1; min-width: 0; }
+.prize-l1, .draw-l1 { display: flex; align-items: center; gap: 12rpx; }
+.prize-name, .draw-prize { font-size: 27rpx; font-weight: 700; flex: 1; min-width: 0; }
+.prize-meta, .link-meta, .draw-meta {
+  display: flex; gap: 16rpx; margin-top: 8rpx;
+  font-size: 22rpx; color: #8b7580;
+}
+.link-label { display: block; font-size: 26rpx; font-weight: 600; }
+.error-card { padding: 40rpx 32rpx; }
+.error-title { font-size: 28rpx; font-weight: 700; color: #a02230; }

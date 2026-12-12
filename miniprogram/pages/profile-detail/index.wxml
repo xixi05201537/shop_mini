@@ -1,0 +1,49 @@
+<view class="page">
+  <nav-bar title="{{profileTitle}}" back="{{true}}" />
+
+  <view class="tabs">
+    <view class="tab {{tab === 'orders' ? 'on' : ''}}" data-tab="orders" bindtap="switchTab">订单 {{orders.length}}</view>
+    <view class="tab {{tab === 'files' ? 'on' : ''}}" data-tab="files" bindtap="switchTab">文件</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 200rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view wx:if="{{tab === 'orders'}}" class="body">
+      <view wx:if="{{!orders.length}}" class="empty">这个资料夹还没有关联订单</view>
+      <view wx:if="{{orders.length}}" class="card">
+        <view wx:for="{{orders}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="goOrder" hover-class="row-hover">
+          <view class="row-main">
+            <view class="row-l1">
+              <text class="row-no num">{{item.no}}</text>
+              <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+              <text class="row-amount num">{{item.amount}}</text>
+            </view>
+            <text class="row-desc ellipsis">{{item.buyer}} · {{item.product}}</text>
+            <view class="row-meta"><text>{{item.time}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="body">
+      <view wx:if="{{filesLoading}}" class="empty">加载中…</view>
+      <view wx:elif="{{!files.length}}" class="empty">还没有上传文件</view>
+      <view wx:if="{{files.length}}" class="card">
+        <view wx:for="{{files}}" wx:key="id" class="file" data-url="{{item.url}}" bindtap="copyFileUrl">
+          <view class="file-main">
+            <text class="file-name ellipsis">{{item.name}}</text>
+            <view class="file-meta">
+              <text>{{item.category}}</text>
+              <text>{{item.size}}</text>
+              <text wx:if="{{item.orderNo}}">{{item.orderNo}}</text>
+            </view>
+          </view>
+          <text class="file-act">复制链接</text>
+        </view>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </block>
+</view>

@@ -1,0 +1,16 @@
+.editor { display:flex; flex-direction:column; gap:24rpx; }
+.editor .h2 { display:block; margin-bottom:20rpx; }
+.editor .field { margin-top:22rpx; padding:0; }
+.editor .field + .field { border:0; }
+.editor .field-label { display:block; }
+.editor .field-hint { display:block; font-size:23rpx; color:var(--muted); margin:12rpx 0; }
+.inline-row { display:flex; align-items:center; gap:14rpx; }
+.inline-row input { flex:1; min-width:0; }
+.inline-row button { width:auto; flex:none; }
+.two-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20rpx; }
+.switch-row { display:flex; justify-content:space-between; align-items:center; gap:16rpx; padding:20rpx 0; border-bottom:1rpx solid var(--line); }
+.switch-row > text,.switch-row > view { flex:1; min-width:0; }
+.switch-row switch { flex:none; }
+.subsection { display:block; font-size:28rpx; font-weight:700; margin-top:28rpx; }
+.error-title { display:block; color:var(--bad-ink); margin-bottom:24rpx; }
+.editor button { margin-left:0; margin-right:0; }

@@ -1,0 +1,8 @@
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.image-row { display: flex; align-items: center; gap: 20rpx; }
+.image-preview {
+  width: 120rpx; height: 120rpx; border-radius: 20rpx;
+  border: 1rpx solid #f0dde3; background: #fdf3f6;
+}
+.image-empty { border-style: dashed; }
+.ph { color: #b7a4ae; }

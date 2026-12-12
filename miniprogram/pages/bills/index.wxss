@@ -1,0 +1,283 @@
+/* 给悬浮新建按钮让出位置，最后一张卡不会被压住 */
+.page { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
+.error-card { padding: 40rpx 32rpx; }
+.error-title { display: block; font-size: 28rpx; font-weight: 700; color: #a02230; margin-bottom: 8rpx; }
+
+/* ===== 汇总卡（与工作台销售额卡同源，但更矮） ===== */
+.sum-card {
+  position: relative;
+  border-radius: 36rpx;
+  padding: 30rpx 30rpx 24rpx;
+  color: #fff;
+  background: linear-gradient(150deg, #a62660, #8a1f50 60%, #7a1a47);
+  box-shadow: 0 24rpx 48rpx -28rpx rgba(138, 31, 80, 0.75);
+  overflow: hidden;
+}
+.sum-card::after {
+  content: '';
+  position: absolute;
+  width: 340rpx;
+  height: 340rpx;
+  right: -140rpx;
+  top: -180rpx;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), transparent 68%);
+}
+.sum-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  position: relative;
+  z-index: 1;
+}
+.sum-label {
+  font-size: 25rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.78);
+}
+.cur-switch {
+  display: flex;
+  gap: 4rpx;
+  padding: 4rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.16);
+}
+.cur-btn {
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+}
+.cur-btn.on {
+  background: #fff;
+  color: #8a1f50;
+}
+.sum-amount {
+  display: block;
+  position: relative;
+  z-index: 1;
+  font-size: 68rpx;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 14rpx 0 6rpx;
+}
+.sum-amount.pos { color: #fff; }
+.sum-amount.neg { color: #ffd0d6; }
+.sum-meta {
+  display: block;
+  position: relative;
+  z-index: 1;
+  font-size: 23rpx;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 22rpx;
+}
+.sum-split {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+  padding-top: 20rpx;
+}
+.sum-part { flex: 1; min-width: 0; }
+.sum-part + .sum-part {
+  padding-left: 24rpx;
+  border-left: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+.sum-part-label {
+  display: block;
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.72);
+  margin-bottom: 4rpx;
+}
+.sum-part-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #fff;
+}
+.rate-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  position: relative;
+  z-index: 1;
+  margin-top: 20rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.18);
+}
+.rate-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  flex: none;
+}
+.rate-line.warn .rate-dot { background: #ffd98a; }
+.rate-text {
+  font-size: 21rpx;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ===== 新建账单：右下角悬浮圆钮 ===== */
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(48rpx + env(safe-area-inset-bottom));
+  z-index: 95;
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(150deg, #a62660, #8a1f50 60%, #7a1a47);
+  box-shadow: 0 12rpx 32rpx -8rpx rgba(138, 31, 80, 0.55), 0 4rpx 12rpx rgba(42, 22, 32, 0.12);
+}
+.fab-hover {
+  transform: scale(0.94);
+  opacity: 0.9;
+}
+.fab-icon {
+  position: relative;
+  width: 40rpx;
+  height: 40rpx;
+}
+.fab-bar {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 40rpx;
+  height: 5rpx;
+  margin-top: -2.5rpx;
+  border-radius: 999rpx;
+  background: #fff;
+}
+.fab-bar-v {
+  transform: rotate(90deg);
+}
+
+/* ===== 账单卡 ===== */
+.bill-list { display: flex; flex-direction: column; gap: 16rpx; }
+.bill-card {
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--r);
+  padding: 26rpx 26rpx 20rpx;
+  box-shadow: 0 2rpx 4rpx rgba(42, 22, 32, 0.03), 0 16rpx 40rpx -24rpx rgba(166, 38, 96, 0.18);
+}
+.bill-hover { background: #fdf6f9; }
+.bill-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.bill-title-wrap { flex: 1; min-width: 0; }
+.bill-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.bill-period {
+  display: block;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 4rpx;
+}
+.bill-note {
+  display: block;
+  font-size: 23rpx;
+  color: var(--muted);
+  margin-top: 10rpx;
+}
+.bill-figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10rpx;
+  margin-top: 18rpx;
+}
+.figure {
+  background: var(--surface-2);
+  border: 1rpx solid var(--line);
+  border-radius: var(--r-xs);
+  padding: 14rpx 14rpx;
+  min-width: 0;
+}
+.figure-label {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 4rpx;
+}
+.figure-value {
+  display: block;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.figure-value.muted { color: var(--ink-2); }
+.figure-value.pos { color: #14713f; }
+.figure-value.neg { color: #b02a37; }
+.bill-foot {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed var(--line);
+}
+.bill-margin {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--accent-ink);
+  flex: none;
+}
+.bill-updated {
+  flex: 1;
+  min-width: 0;
+  font-size: 21rpx;
+  color: var(--faint);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bill-del {
+  flex: none;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--bad-ink);
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #f0c9cd;
+  background: var(--surface);
+}
+
+/* ===== 空态 ===== */
+.empty-card {
+  /* 和上面的汇总卡拉开距离，别贴在一起 */
+  margin-top: 28rpx;
+  padding: 60rpx 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  text-align: center;
+}
+.empty-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.empty-btn { margin-top: 12rpx; }

@@ -1,0 +1,607 @@
+/* ============================================================
+   账单凭证
+   配色与圆角全部取自 app.wxss 令牌，不新增色值。
+   密度按手机紧凑排：图片三列、间距 10rpx。
+   ============================================================ */
+
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.page > .body { flex: 1; }
+
+.error-title { display: block; font-size: 28rpx; font-weight: 700; color: var(--bad-ink); margin-bottom: 24rpx; }
+
+/* ===== 页头 ===== */
+.cred-head {
+  flex: none;
+  padding: 8rpx 32rpx 20rpx;
+}
+.cred-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.cred-sub {
+  display: block;
+  font-size: 23rpx;
+  color: var(--muted);
+  margin-top: 6rpx;
+}
+.cred-owner {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+  padding: 16rpx 22rpx;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+}
+.owner-dot {
+  flex: none;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.owner-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--ink);
+}
+.owner-count {
+  flex: none;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* ===== 分类条 ===== */
+.cats {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 0 20rpx;
+}
+.cats-inner {
+  display: inline-flex;
+  gap: 12rpx;
+  padding: 0 32rpx;
+}
+.cat {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 60rpx;
+  padding: 0 24rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid var(--line-strong);
+  background: var(--surface);
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.cat.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.cat-num {
+  font-size: 20rpx;
+  font-weight: 800;
+  opacity: 0.6;
+}
+.cat.on .cat-num { opacity: 0.8; }
+.cat.add {
+  border-style: dashed;
+  border-color: #e8b8ca;
+  background: transparent;
+  color: var(--accent);
+}
+.cat:active { opacity: 0.85; }
+
+/* ===== 空态 ===== */
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 64rpx 80rpx;
+  text-align: center;
+}
+.empty-ico {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 32rpx;
+  background: var(--accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22rpx;
+}
+/* 文件夹图标：纯 CSS */
+.folder-icon {
+  position: relative;
+  width: 52rpx;
+  height: 38rpx;
+  border: 3rpx solid var(--accent);
+  border-radius: 6rpx;
+}
+.folder-tab {
+  position: absolute;
+  left: -3rpx;
+  top: -12rpx;
+  width: 26rpx;
+  height: 12rpx;
+  border: 3rpx solid var(--accent);
+  border-bottom: 0;
+  border-radius: 6rpx 6rpx 0 0;
+  background: var(--accent-soft);
+}
+.empty-t {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 10rpx;
+}
+.empty-d {
+  font-size: 23rpx;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.empty-btn { margin-top: 26rpx; padding: 0 36rpx; }
+
+/* ===== 图片网格 ===== */
+.grid-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10rpx;
+}
+.cell {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 100%;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1rpx solid var(--line);
+}
+.cell image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.cell.add {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  height: auto;
+  padding-bottom: 0;
+  aspect-ratio: 1;
+  border: 1rpx dashed #e8b8ca;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 21rpx;
+  font-weight: 800;
+}
+.cell-plus {
+  font-size: 40rpx;
+  line-height: 1;
+  font-weight: 400;
+}
+.cell:active { opacity: 0.88; }
+
+.grid-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 20rpx 4rpx 8rpx;
+  font-size: 21rpx;
+  color: var(--faint);
+  font-weight: 700;
+}
+.grid-note-act {
+  color: var(--accent);
+  padding: 6rpx 0 6rpx 16rpx;
+}
+
+/* ===== 上传进度 ===== */
+.upload-bar {
+  flex: none;
+  margin: 0 32rpx 12rpx;
+  padding: 16rpx 22rpx;
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+.upload-head {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 10rpx;
+}
+.upload-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+.upload-pct {
+  flex: none;
+  font-size: 24rpx;
+  font-weight: 800;
+  color: var(--accent-ink);
+}
+.upload-track {
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(166, 38, 96, 0.16);
+  overflow: hidden;
+}
+.upload-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: var(--accent);
+  transition: width 0.2s ease;
+}
+/* 每张一个小点，能看出哪张在传、哪张好了、哪张挂了 */
+.upload-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6rpx;
+  margin-top: 12rpx;
+}
+.udot {
+  width: 40rpx;
+  height: 8rpx;
+  border-radius: 999rpx;
+  background: rgba(166, 38, 96, 0.16);
+  transition: background 0.2s ease;
+}
+.udot.compressing { background: rgba(166, 38, 96, 0.3); }
+.udot.done { background: var(--ok-ink); }
+.udot.failed { background: var(--bad-ink); }
+
+/* 失败重试条 */
+.upload-bar.failed { background: var(--bad-bg); }
+.upload-bar.failed .upload-text { color: var(--bad-ink); }
+.retry-link,
+.dismiss-link {
+  flex: none;
+  font-size: 22rpx;
+  font-weight: 800;
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+}
+.retry-link {
+  color: #fff;
+  background: var(--bad-ink);
+}
+/* 失败原因：允许换行，域名/证书报错通常比较长 */
+.upload-error {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.55;
+  color: var(--bad-ink);
+  opacity: 0.82;
+  word-break: break-all;
+}
+.dismiss-link {
+  color: var(--muted);
+  background: transparent;
+}
+
+/* ===== 底部操作 ===== */
+.action-bar {
+  flex: none;
+  position: relative;
+  z-index: 90;
+  gap: 12rpx;
+  padding: 16rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: 1rpx solid var(--line);
+}
+.action-bar .action-main {
+  flex: 1;
+  height: 92rpx;
+  min-height: 92rpx;
+  padding: 0;
+  border-radius: 24rpx;
+  background: var(--accent-grad);
+  border-color: transparent;
+  color: #fff;
+  font-size: 29rpx;
+  font-weight: 800;
+  box-shadow: 0 20rpx 40rpx -24rpx rgba(138, 31, 80, 0.7);
+}
+.action-bar .action-lib {
+  flex: none;
+  min-width: 160rpx;
+  height: 92rpx;
+  min-height: 92rpx;
+  padding: 0 24rpx;
+  border-radius: 24rpx;
+  border: 1rpx solid var(--line-strong);
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 27rpx;
+  font-weight: 800;
+}
+
+/*
+ * 禁用态：不要用透明度去压渐变（会糊成浑浊的藕粉色、字也看不清）。
+ * 改成实心中性底 + 可读的灰字，一眼能看出「现在不能点」，但依然干净。
+ */
+.action-bar .btn.action-main[disabled] {
+  background: #ebe4e7;
+  color: #9d8b94;
+  box-shadow: none;
+  opacity: 1;
+}
+.action-bar .btn.action-lib[disabled] {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: #9d8b94;
+  opacity: 1;
+}
+
+/* ===== 弹层（新建 / 改名） ===== */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 120;
+  background: rgba(42, 22, 32, 0.34);
+}
+.mini-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 121;
+  padding: 32rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -24rpx 60rpx -30rpx rgba(42, 22, 32, 0.4);
+}
+.sheet-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 22rpx;
+}
+.sheet-input {
+  width: 100%;
+  height: 88rpx;
+  padding: 0 24rpx;
+  border: 1rpx solid var(--line-strong);
+  border-radius: 20rpx;
+  background: var(--surface);
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sheet-ph { color: var(--faint); }
+.sheet-error {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 23rpx;
+  color: var(--bad-ink);
+  font-weight: 600;
+}
+.sheet-acts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16rpx;
+  margin-top: 26rpx;
+}
+.sheet-acts .btn {
+  height: 88rpx;
+  min-height: 88rpx;
+  border-radius: 22rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.sheet-acts .btn-primary { border: 0; }
+.sheet-acts .btn:not(.btn-primary) { padding: 0 36rpx; }
+.sheet-danger {
+  margin-top: 22rpx;
+  padding: 20rpx 0 4rpx;
+  text-align: center;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--bad-ink);
+  border-top: 1rpx solid var(--line);
+}
+
+/* ===== 大图查看 ===== */
+/* 用不透明底：半透明会让下面的底栏文字透出来，看起来像没盖住 */
+.viewer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+  background: #140c10;
+}
+/* 图片区占满，底部给操作条留位 */
+.viewer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16rpx;
+}
+.viewer-body image {
+  width: 100%;
+  height: 100%;
+}
+
+/* 底部操作条：唯一可点的区域，远离状态栏与胶囊 */
+.viewer-bar {
+  flex: none;
+  padding: 20rpx 24rpx calc(28rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.06);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+.viewer-meta {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+.viewer-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 23rpx;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+}
+.viewer-acts {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+/* 每个按钮至少 80rpx 高，指头好点 */
+.vbtn {
+  flex: 1;
+  min-width: 0;
+  height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  font-size: 26rpx;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.vbtn.ghost {
+  flex: none;
+  padding: 0 24rpx;
+  color: rgba(255, 255, 255, 0.86);
+  background: rgba(255, 255, 255, 0.1);
+}
+.vbtn.ghost.off {
+  color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.04);
+}
+.vbtn.danger {
+  flex: none;
+  padding: 0 28rpx;
+  color: #ffd6dd;
+  background: rgba(160, 34, 48, 0.32);
+}
+.vbtn.primary {
+  flex: none;
+  padding: 0 40rpx;
+  color: #fff;
+  background: var(--accent-grad);
+}
+.vbtn:active { opacity: 0.82; }
+
+/* ===== 资源库 ===== */
+.library {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 121;
+  height: 76%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border-radius: 32rpx 32rpx 0 0;
+  padding-top: 20rpx;
+  box-shadow: 0 -24rpx 60rpx -30rpx rgba(42, 22, 32, 0.4);
+}
+.library-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 0 32rpx;
+}
+.library-head .sheet-title { flex: 1; margin: 0; }
+.library-close {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 10rpx;
+}
+.library-search {
+  flex: none;
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  padding: 20rpx 32rpx 12rpx;
+}
+.library-search .sheet-input { flex: 1; min-width: 0; height: 76rpx; }
+.library-search .btn { flex: none; }
+.library-scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 0 32rpx;
+}
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10rpx;
+}
+.library-item {
+  position: relative;
+  width: 100%;
+  height: 0;
+  padding-bottom: 100%;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 1rpx solid var(--line);
+}
+.library-item image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.library-item:active { opacity: 0.85; }
+.library-empty {
+  padding: 80rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--muted);
+}
+.library-note {
+  padding: 20rpx 0 28rpx;
+  text-align: center;
+  font-size: 21rpx;
+  color: var(--faint);
+  font-weight: 700;
+}

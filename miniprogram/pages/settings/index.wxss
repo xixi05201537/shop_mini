@@ -1,0 +1,21 @@
+.head { padding: calc(env(safe-area-inset-top) + 96rpx) 32rpx 16rpx; }
+.head-title { display: block; font-size: 44rpx; font-weight: 800; letter-spacing: -0.01em; margin-top: 4rpx; }
+.tabs { display: flex; gap: 8rpx; padding: 0 32rpx 20rpx; }
+.tab {
+  flex: 1; text-align: center; padding: 16rpx 0; border-radius: 18rpx;
+  font-size: 25rpx; font-weight: 600; color: #5b414d;
+  background: #fff; border: 1rpx solid #f0dde3;
+}
+.tab.on { background: #2a1620; border-color: #2a1620; color: #fff; }
+.status-row { display: flex; gap: 14rpx; }
+.status-chip {
+  padding: 14rpx 30rpx; border-radius: 999rpx; border: 1rpx solid #f0dde3;
+  background: #fff; font-size: 25rpx; font-weight: 600; color: #5b414d;
+}
+.status-chip.on { background: #a62660; border-color: #a62660; color: #fff; }
+.entry { padding: 30rpx 26rpx; }
+.entry-label { font-size: 29rpx; font-weight: 700; }
+.entry-label.danger { color: #a02230; }
+.ph { color: #b7a4ae; }
+.error-card { padding: 40rpx 32rpx; }
+.error-title { font-size: 28rpx; font-weight: 700; color: #a02230; }

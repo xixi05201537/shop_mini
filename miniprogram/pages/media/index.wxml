@@ -1,0 +1,26 @@
+<view class="page">
+  <nav-bar title="资源库" subtitle="共 {{total}} 个资源" />
+  <view class="body">
+    <view class="card card-pad media-toolbar">
+      <view class="upload-actions"><button class="btn btn-sm btn-primary" disabled="{{uploading}}" bindtap="pickAndUpload">{{uploading ? '上传中…' : '上传图片'}}</button><button class="btn btn-sm" disabled="{{uploading}}" bindtap="pickDocument">上传文件</button></view>
+      <view class="filter-row"><picker range="{{typeLabels}}" value="{{typeIndex}}" bindchange="onType"><view class="type-filter">{{typeLabels[typeIndex]}} ▾</view></picker><input class="input" value="{{search}}" bindinput="onSearch" bindconfirm="search" placeholder="搜索文件名" /></view>
+      <view class="filter-actions"><button class="btn btn-sm" bindtap="search">筛选</button><text bindtap="reset">重置</text><text class="kicker">共 {{total}} 个资源</text></view>
+    </view>
+    <view wx:if="{{loading}}" class="skeleton" style="height:300rpx;"></view>
+    <view wx:elif="{{error}}" class="card card-pad"><text class="error-title">{{error}}</text><button class="btn" bindtap="search">重试</button></view>
+    <block wx:else>
+      <view wx:if="{{!items.length}}" class="empty">没有匹配的资源</view>
+      <view class="grid">
+        <view wx:for="{{items}}" wx:key="id" class="cell">
+          <image wx:if="{{item.isImage}}" class="cell-img" src="{{item.url}}" mode="aspectFill" data-id="{{item.id}}" bindtap="preview" lazy-load />
+          <view wx:else class="cell-img file-preview" data-id="{{item.id}}" bindtap="preview">{{item.format}}</view>
+          <text class="cell-name ellipsis">{{item.name}}</text>
+          <view class="cell-meta"><text>{{item.size}} · {{item.local ? '本地' : '远程'}}</text></view>
+          <view class="cell-meta"><text>{{item.time}}</text></view>
+          <view class="cell-actions"><text data-id="{{item.id}}" bindtap="copyUrl">复制</text><text wx:if="{{item.local}}" data-id="{{item.id}}" bindtap="syncR2">同步 R2</text><text class="danger" data-id="{{item.id}}" bindtap="remove">删除</text></view>
+        </view>
+      </view>
+      <view class="list-end">{{hasMore ? '上拉加载更多' : items.length ? '已显示全部资源' : ''}}</view>
+    </block>
+  </view>
+</view>

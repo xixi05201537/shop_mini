@@ -1,0 +1,55 @@
+<view class="page">
+  <view class="head">
+    <text class="kicker">{{rows.length}} 条通知</text>
+    <text class="head-title">通知</text>
+  </view>
+
+  <view class="toolbar"><view class="btn btn-sm btn-primary" bindtap="openNew">新建通知</view></view>
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 150rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view wx:if="{{!rows.length}}" class="empty">还没有通知</view>
+    <view wx:if="{{rows.length}}" class="card list-card">
+      <view wx:for="{{rows}}" wx:key="id" class="note" data-id="{{item.id}}" bindtap="openEdit" hover-class="row-hover">
+        <view class="note-l1">
+          <text class="note-title ellipsis">{{item.title}}</text>
+          <text class="badge {{item.published ? 'badge-published' : 'badge-draft'}}">{{item.published ? '已发布' : '草稿'}}</text>
+        </view>
+        <text class="note-content ellipsis-2">{{item.content}}</text>
+        <text class="note-time">{{item.time}}</text>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </block>
+
+  <!-- 编辑弹层 -->
+  <view wx:if="{{editing}}" class="mask" bindtap="closeEdit">
+    <view class="modal" catchtap="noop">
+      <text class="modal-title">{{form.id ? '编辑通知' : '新建通知'}}</text>
+      <scroll-view scroll-y class="modal-body">
+        <view class="field">
+          <text class="field-label">标题</text>
+          <input class="input" value="{{form.title}}" data-key="title" bindinput="onField" placeholder="最多 100 字" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">内容（Markdown）</text>
+          <textarea class="textarea" value="{{form.content}}" data-key="content" bindinput="onField" placeholder="最多 10000 字" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">跳转链接（可选）</text>
+          <input class="input" value="{{form.link_url}}" data-key="link_url" bindinput="onField" placeholder="https://" placeholder-class="ph" />
+        </view>
+        <view class="field row-between">
+          <text class="field-label" style="margin-bottom: 0;">立即发布</text>
+          <switch checked="{{form.published}}" color="#a62660" bindchange="togglePublished" />
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <view class="btn" bindtap="closeEdit">取消</view>
+        <view class="btn btn-primary" bindtap="save">{{saving ? '保存中…' : '保存'}}</view>
+      </view>
+    </view>
+  </view>
+</view>

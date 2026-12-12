@@ -1,0 +1,53 @@
+<view class="page">
+  <nav-bar title="{{isNew ? '新建文章' : '编辑文章'}}" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 300rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card card-pad">{{error}}</view></view>
+
+  <block wx:else>
+    <view class="body">
+      <view class="card card-pad">
+        <view class="field">
+          <text class="field-label">标题</text>
+          <input class="input" value="{{form.title}}" data-key="title" bindinput="onField" placeholder="文章标题" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">链接（可留空自动生成）</text>
+          <input class="input" value="{{form.slug}}" data-key="slug" bindinput="onField" placeholder="my-article" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">正文（Markdown）</text>
+          <textarea
+            class="textarea textarea-lg"
+            maxlength="-1"
+            value="{{form.content}}"
+            data-key="content"
+            bindinput="onField"
+            placeholder="支持 Markdown 语法"
+            placeholder-class="ph"
+          />
+          <view class="btn btn-sm" bindtap="preview">预览正文</view>
+          <rich-text wx:if="{{previewHtml}}" nodes="{{previewHtml}}" />
+        </view>
+        <view class="field"><text class="field-label">封面图</text><image-gallery value="{{covers}}" disabled="{{saving}}" bindchange="onCover" bindbusy="onUploadBusy" /><text class="field-hint">文章使用最后选择的一张图片作为封面。</text></view>
+        <view class="field row-between">
+          <text class="field-label" style="margin-bottom: 0;">显示在博客列表</text>
+          <switch checked="{{form.show_in_blog}}" color="#a62660" bindchange="toggleBlog" />
+        </view>
+        <view class="field">
+          <text class="field-label">状态</text>
+          <view class="status-row">
+            <view class="status-chip {{form.status === 'draft' ? 'on' : ''}}" data-status="draft" bindtap="setStatus">草稿</view>
+            <view class="status-chip {{form.status === 'published' ? 'on' : ''}}" data-status="published" bindtap="setStatus">已发布</view>
+          </view>
+        </view>
+      </view>
+      <view style="height: 160rpx;"></view>
+    </view>
+
+    <view class="action-bar">
+      <view class="btn" bindtap="onSaveDraft">{{saving ? '保存中…' : '存草稿'}}</view>
+      <view class="btn btn-primary" bindtap="onPublish">发布</view>
+    </view>
+  </block>
+</view>

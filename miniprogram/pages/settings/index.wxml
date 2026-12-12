@@ -1,0 +1,104 @@
+<view class="page">
+  <view class="head">
+    <text class="kicker">系统</text>
+    <text class="head-title">设置</text>
+  </view>
+
+  <view class="tabs">
+    <view
+      wx:for="{{sections}}"
+      wx:key="key"
+      class="tab {{tab === item.key ? 'on' : ''}}"
+      data-tab="{{item.key}}"
+      bindtap="switchTab"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="body"><view class="card entry" bindtap="goTwoFactor"><text class="entry-label">账号安全 · 两步验证</text></view></view>
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 300rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view class="body">
+      <!-- 站点 -->
+      <view wx:if="{{tab === 'site'}}" class="card card-pad">
+        <view class="field">
+          <text class="field-label">站点标题</text>
+          <input class="input" value="{{site.site_title}}" data-group="site" data-key="site_title" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">时区</text>
+          <input class="input" value="{{site.global_timezone}}" data-group="site" data-key="global_timezone" placeholder="Asia/Shanghai" placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">客服邮箱</text>
+          <input class="input" value="{{site.support_email}}" data-group="site" data-key="support_email" placeholder="support@example.com" placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">管理员通知邮箱</text>
+          <input class="input" value="{{site.admin_notify_email}}" data-group="site" data-key="admin_notify_email" placeholder="admin@example.com" placeholder-class="ph" bindinput="onField" />
+        </view>
+      </view>
+
+      <!-- PayPal -->
+      <view wx:elif="{{tab === 'paypal'}}" class="card card-pad">
+        <view class="field">
+          <text class="field-label">运行环境</text>
+          <view class="status-row">
+            <view class="status-chip {{paypal.paypal_env === 'sandbox' ? 'on' : ''}}" data-env="sandbox" bindtap="setPaypalEnv">沙盒</view>
+            <view class="status-chip {{paypal.paypal_env === 'live' ? 'on' : ''}}" data-env="live" bindtap="setPaypalEnv">生产</view>
+          </view>
+          <text class="field-hint">生产环境会真实扣款，切换前先确认凭据已填好。</text>
+        </view>
+        <view class="field">
+          <text class="field-label">沙盒 Client ID</text>
+          <input class="input" value="{{paypal.paypal_sandbox_client_id}}" data-group="paypal" data-key="paypal_sandbox_client_id" placeholder="AeA..." placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">生产 Client ID</text>
+          <input class="input" value="{{paypal.paypal_live_client_id}}" data-group="paypal" data-key="paypal_live_client_id" placeholder="AeA..." placeholder-class="ph" bindinput="onField" />
+        </view>
+        <text class="field-hint">Secret 出于安全考虑不回显。需要改密钥请到电脑后台填写。</text>
+      </view>
+
+      <!-- 邮件 -->
+      <view wx:else class="card card-pad">
+        <view class="field">
+          <text class="field-label">SMTP 服务器</text>
+          <input class="input" value="{{email.smtp_host}}" data-group="email" data-key="smtp_host" placeholder="smtp.example.com" placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">端口</text>
+          <input class="input" type="number" value="{{email.smtp_port}}" data-group="email" data-key="smtp_port" placeholder="465" placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">账号</text>
+          <input class="input" value="{{email.smtp_user}}" data-group="email" data-key="smtp_user" placeholder="user@example.com" placeholder-class="ph" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">密码（留空表示不修改）</text>
+          <input class="input" password value="{{emailPassword}}" placeholder="不填则保持原密码" placeholder-class="ph" bindinput="onEmailPassword" />
+        </view>
+        <view class="field">
+          <text class="field-label">发件人名称</text>
+          <input class="input" value="{{email.smtp_from_name}}" data-group="email" data-key="smtp_from_name" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">管理员通知邮箱</text>
+          <input class="input" value="{{email.admin_notify_email}}" data-group="email" data-key="admin_notify_email" bindinput="onField" />
+        </view>
+        <view class="btn btn-sm" style="margin-top: 12rpx;" bindtap="testEmail">发送测试邮件</view>
+      </view>
+
+      <view class="btn btn-primary" style="margin-top: 28rpx;" bindtap="save">{{saving ? '保存中…' : '保存当前页'}}</view>
+
+      <view class="card" style="margin-top: 28rpx;">
+        <view class="entry" bindtap="logout">
+          <text class="entry-label danger">退出登录</text>
+        </view>
+      </view>
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+</view>

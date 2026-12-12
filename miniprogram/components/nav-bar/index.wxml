@@ -1,0 +1,19 @@
+<view class="nav" style="padding-top: {{statusBarHeight}}px;">
+  <view class="nav-inner" style="height: {{navBarHeight}}px;">
+    <view wx:if="{{back}}" class="nav-side nav-left" bindtap="onBack" hover-class="nav-hover">
+      <view class="chev"></view>
+    </view>
+    <view wx:elif="{{leftText}}" class="nav-side nav-left nav-text" bindtap="onLeftTap" hover-class="nav-hover">{{leftText}}</view>
+    <view wx:else class="nav-side"></view>
+
+    <view class="nav-title">
+      <text class="nav-title-text">{{title}}</text>
+      <text wx:if="{{subtitle}}" class="nav-subtitle">{{subtitle}}</text>
+    </view>
+
+    <view class="nav-side nav-right">
+      <slot name="right"></slot>
+    </view>
+  </view>
+</view>
+<view wx:if="{{placeholder}}" style="height: {{statusBarHeight + navBarHeight}}px;"></view>

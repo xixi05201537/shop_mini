@@ -1,0 +1,252 @@
+/* Misaki Admin Mini - 设计令牌（A 版：暖纸墨粉）
+ * 与 shop_go/admin.css 的粉色主题同源，但按手机阅读密度重新定标。
+ */
+
+page {
+  --bg: #fffaf8;
+  --bg-sunk: #f7eef1;
+  --surface: #ffffff;
+  --surface-2: #fdf3f6;
+
+  --ink: #2a1620;
+  --ink-2: #5b414d;
+  --muted: #8b7580;
+  --faint: #b7a4ae;
+
+  --line: #f0dde3;
+  --line-strong: #e6cdd7;
+
+  --accent: #a62660;
+  --accent-ink: #8a1f50;
+  --accent-soft: #fbeaf1;
+  --accent-grad: linear-gradient(150deg, #a62660, #8a1f50 60%, #7a1a47);
+
+  --ok-bg: #e6f6ee;
+  --ok-ink: #12643a;
+  --warn-bg: #fff4d9;
+  --warn-ink: #7d5200;
+  --bad-bg: #fde7ea;
+  --bad-ink: #a02230;
+  --neu-bg: #eef0f3;
+  --neu-ink: #44505c;
+
+  --r: 28rpx;
+  --r-sm: 20rpx;
+  --r-xs: 12rpx;
+
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+view, text, scroll-view, button, input, textarea, picker {
+  box-sizing: border-box;
+}
+
+/* 数字统一等宽，金额列才不会跳动 */
+.num {
+  font-family: "DIN Alternate", "SF Pro Display", -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.mono {
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: -0.02em;
+}
+
+/* ===== 文本层级 ===== */
+.h1 {
+  font-size: 44rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.h2 {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: var(--ink);
+}
+.kicker {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sub {
+  font-size: 25rpx;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.strong { font-weight: 700; }
+.accent { color: var(--accent); }
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ===== 容器 ===== */
+.page {
+  min-height: 100vh;
+  background: var(--bg);
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+}
+.body {
+  padding: 8rpx 32rpx 24rpx;
+}
+.card {
+  background: var(--surface);
+  border: 1rpx solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: 0 2rpx 4rpx rgba(42, 22, 32, 0.03), 0 16rpx 40rpx -24rpx rgba(166, 38, 96, 0.18);
+}
+.card-pad { padding: 28rpx; }
+.divide { height: 1rpx; background: var(--line); }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 28rpx 4rpx 12rpx;
+}
+.section-head .link {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ===== 徽章 ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 21rpx;
+  font-weight: 700;
+  line-height: 1;
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  white-space: nowrap;
+}
+.badge-paid { background: var(--ok-bg); color: var(--ok-ink); }
+.badge-pending { background: var(--warn-bg); color: var(--warn-ink); }
+.badge-failed { background: var(--bad-bg); color: var(--bad-ink); }
+.badge-refunded { background: var(--neu-bg); color: var(--neu-ink); }
+.badge-draft { background: var(--neu-bg); color: var(--neu-ink); }
+.badge-published,
+.badge-active { background: var(--ok-bg); color: var(--ok-ink); }
+.badge-neutral { background: var(--surface-2); color: var(--ink-2); }
+
+/* ===== 按钮 ===== */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  min-height: 92rpx;
+  padding: 0 36rpx;
+  border-radius: var(--r-sm);
+  border: 1rpx solid var(--line-strong);
+  background: var(--surface);
+  color: var(--accent-ink);
+  font-size: 29rpx;
+  font-weight: 700;
+}
+.btn::after { border: 0; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-danger {
+  background: var(--surface);
+  border-color: #f0c9cd;
+  color: var(--bad-ink);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+.btn[disabled] {
+  opacity: 0.5;
+}
+.btn-sm {
+  min-height: 64rpx;
+  padding: 0 24rpx;
+  font-size: 25rpx;
+  border-radius: 999rpx;
+}
+.pressable:active {
+  transform: scale(0.98);
+  opacity: 0.8;
+}
+
+/* 底部固定操作条 */
+.action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  gap: 16rpx;
+  padding: 16rpx 32rpx calc(16rpx + env(safe-area-inset-bottom));
+  background: rgba(255, 250, 248, 0.94);
+  border-top: 1rpx solid var(--line);
+}
+.action-bar .btn { flex: 1; }
+
+/* ===== 表单 ===== */
+.field { padding: 24rpx 0; }
+.field + .field { border-top: 1rpx solid var(--line); }
+.field-label {
+  font-size: 25rpx;
+  font-weight: 700;
+  color: var(--accent-ink);
+  margin-bottom: 12rpx;
+}
+.field-hint {
+  font-size: 23rpx;
+  color: var(--muted);
+  margin-top: 10rpx;
+  line-height: 1.5;
+}
+.input,
+.textarea,
+.picker-box {
+  width: 100%;
+  min-height: 88rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid var(--line-strong);
+  border-radius: var(--r);
+  background: var(--surface);
+  font-size: 29rpx;
+  color: var(--ink);
+}
+.textarea { min-height: 200rpx; line-height: 1.6; }
+.picker-box { display: flex; align-items: center; justify-content: space-between; }
+.picker-box .placeholder { color: var(--faint); }
+
+/* ===== 空态 / 加载 ===== */
+.empty {
+  padding: 100rpx 40rpx;
+  text-align: center;
+  color: var(--muted);
+  font-size: 27rpx;
+  line-height: 1.7;
+}
+.skeleton {
+  background: linear-gradient(90deg, #f6ecef 25%, #fbf3f5 37%, #f6ecef 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+  border-radius: var(--r-sm);
+}
+@keyframes shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.safe-bottom { height: calc(24rpx + env(safe-area-inset-bottom)); }

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><base href="file:///D:/Code/ai/misaki_mini/prototypes/">
+<meta charset="utf-8">
+<title>B · 夜间控制台</title>
+<style>
+  :root{
+    --bg:#0f0c11; --surface:#171319; --surface-2:#1f1a21; --surface-3:#261f29;
+    --line:#2b232e; --line-2:#3a2f3d;
+    --ink:#f6eef2; --ink-2:#cbbcc5; --muted:#8d7d87;
+    --accent:#ff5c8d; --accent-ink:#1a0610; --accent-dim:#5d2338;
+    --ok:#4ad598; --warn:#f5b942; --bad:#ff6b6b; --neu:#8e93a0;
+    --num:'Bahnschrift','DIN Alternate',sans-serif;
+    --mono:'Consolas','SF Mono',monospace;
+    --sans:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+    --r:13px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#08070a;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;padding:40px 32px 64px}
+  .stage{display:flex;gap:26px;align-items:flex-start;width:max-content}
+  .unit{width:390px}
+  .unit-label{display:flex;align-items:baseline;gap:8px;margin:0 0 10px 4px;font-size:12px;font-weight:600;color:#7d6c76}
+  .unit-label b{font-size:13px;color:#e6d9e0}
+  .screen{
+    position:relative;width:390px;height:860px;display:flex;flex-direction:column;
+    background:var(--bg);border-radius:30px;overflow:hidden;border:1px solid #2a222c;
+    box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.02) inset;
+  }
+  .status{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 2px;font-family:var(--num);font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.02em}
+  .status-icons{display:flex;gap:5px;align-items:flex-end;opacity:.8}
+  .status-icons i{display:block;width:3px;background:currentColor;border-radius:1px}
+  .status-icons .b1{height:4px}.status-icons .b2{height:6px}.status-icons .b3{height:8px}.status-icons .b4{height:10px}
+  .status-icons .wifi{width:12px;height:12px;margin-left:2px;position:relative}
+  .status-icons .wifi::before{content:"";position:absolute;left:1px;right:1px;top:2px;height:6px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}
+  .status-icons .wifi::after{content:"";position:absolute;left:5px;right:5px;bottom:0;height:2px;background:currentColor}
+  .status-icons .bat{width:20px;height:10px;border:1.4px solid currentColor;border-radius:3px;position:relative;background:none}
+  .status-icons .bat::after{content:"";position:absolute;inset:1.5px;right:6px;background:currentColor;border-radius:1px}
+
+  /* header */
+  .hd{display:flex;align-items:center;gap:10px;padding:12px 18px 10px}
+  .hd .t{flex:1;min-width:0}
+  .hd .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  h1{font-size:19px;font-weight:700;letter-spacing:-.005em;margin-top:4px}
+  .dots{width:34px;height:34px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
+  .avatar{width:34px;height:34px;border-radius:10px;object-fit:cover;border:1px solid var(--line-2)}
+
+  .content{flex:1;overflow:hidden;padding:0 18px 92px}
+
+  /* KPI grid = bento of 4, asymmetric */
+  .kpis{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-bottom:8px}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;position:relative;overflow:hidden}
+  .kpi.hero{grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;background:
+      radial-gradient(120% 100% at 100% 0%,rgba(255,92,141,.16),transparent 62%),var(--surface);
+    border-color:#3d2430}
+  .kpi .lbl{font-size:11px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:5px}
+  .kpi .v{font-family:var(--num);font-size:16px;font-weight:600;margin-top:6px;letter-spacing:.01em;display:flex;align-items:baseline;gap:4px}
+  .kpi .v u{text-decoration:none;font-size:11px;color:var(--muted);font-weight:500}
+  .kpi.hero .v{font-size:30px;letter-spacing:-.01em;color:#fff;margin-top:0}
+  .kpi.hero .v s{text-decoration:none;font-size:14px;color:var(--muted);margin-right:1px}
+  .kpi .foot{font-size:10.5px;color:var(--muted);margin-top:5px;font-family:var(--mono)}
+  .mb{display:grid;gap:7px;margin-top:14px}
+  .mb .r{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;color:#7a6b74}
+  .mb .r .k{width:20px;flex:none;letter-spacing:.04em}
+  .mb .r .tr{flex:1;height:5px;border-radius:3px;background:#241d27;overflow:hidden}
+  .mb .r .tr i{display:block;height:100%;border-radius:3px;background:var(--accent-dim)}
+  .mb .r.on .tr i{background:var(--accent);box-shadow:0 0 10px rgba(255,92,141,.45)}
+  .mb .r .n{width:48px;text-align:right;flex:none;color:#a898a1}
+
+  .funnel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px 13px}
+  .funnel .fr{display:flex;align-items:center;gap:9px;margin-top:9px}
+  .funnel .fr:first-of-type{margin-top:0}
+  .funnel .fr .nm{width:44px;flex:none;font-size:10.5px;color:var(--muted)}
+  .funnel .fr .bk{flex:1;height:22px;border-radius:5px;background:var(--surface-3);position:relative;overflow:hidden}
+  .funnel .fr .bk i{position:absolute;left:0;top:0;bottom:0;min-width:4px;border-radius:5px;background:linear-gradient(90deg,rgba(255,92,141,.55),rgba(255,92,141,.24))}
+  .funnel .fr .bk b{position:absolute;left:8px;top:0;bottom:0;display:flex;align-items:center;font-family:var(--num);font-size:11px;font-weight:600;color:#fff;z-index:1}
+  .funnel .fr .pc{width:38px;flex:none;text-align:right;font-family:var(--mono);font-size:10px;color:#8d7d87}
+  .funnel .cap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;color:#6f6069;margin-top:10px;padding-top:9px;border-top:1px solid #221c25}
+
+  /* section label */
+  .sl{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 8px}
+  .sl h2{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .sl a{font-size:11px;color:var(--accent);font-weight:600;text-decoration:none;font-family:var(--mono)}
+
+  /* queue: numbered dense list */
+  .queue{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .q{display:flex;align-items:center;gap:11px;padding:12px 13px;text-decoration:none;color:inherit;position:relative}
+  .q+.q{border-top:1px solid var(--line)}
+  .q .bar{width:2px;align-self:stretch;border-radius:2px;background:var(--warn);flex:none}
+  .q.hot .bar{background:var(--bad)}
+  .q.calm .bar{background:var(--accent-dim)}
+  .q .txt{flex:1;min-width:0}
+  .q .txt b{display:block;font-size:13px;font-weight:600;line-height:1.35}
+  .q .txt span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .q .n{font-family:var(--num);font-size:19px;font-weight:600;letter-spacing:-.01em}
+  .q .n em{font-style:normal;font-size:10px;color:var(--muted);font-family:var(--sans);font-weight:500;margin-left:2px}
+
+  /* feed rows */
+  .feed{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .f{display:flex;align-items:center;gap:10px;padding:11px 13px;text-decoration:none;color:inherit}
+  .f+.f{border-top:1px solid var(--line)}
+  .f .sig{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;background:var(--surface-3);color:var(--ok)}
+  .f .sig.w{color:var(--warn)}
+  .f .sig.n{color:var(--neu)}
+  .f .mid{flex:1;min-width:0}
+  .f .mid b{display:block;font-size:12.5px;font-weight:600}
+  .f .mid span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .f .amt{font-family:var(--num);font-size:14px;font-weight:600;flex:none}
+  .f .amt.off{color:var(--muted)}
+
+  /* tabbar */
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;background:rgba(15,12,17,.88);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 6px 14px}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:500;color:#796a74;text-decoration:none;font-family:var(--sans)}
+  .tab.on{color:var(--accent)}
+  .tab .w{position:relative;display:grid;place-items:center}
+  .tab .bdg{position:absolute;top:-4px;right:-9px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--accent);color:#150509;font-family:var(--num);font-size:9.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+  .tab.on::after{content:"";position:absolute;bottom:6px;width:16px;height:2px;border-radius:2px;background:var(--accent)}
+  .tab{position:relative}
+
+  /* ---------- orders ---------- */
+  .search{margin:2px 18px 8px;display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;color:var(--muted);font-size:12px}
+  .segbar{display:flex;margin:0 18px 2px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .segbar span{flex:1;text-align:center;font-size:11.5px;font-weight:600;padding:6px 0;border-radius:8px;color:var(--muted);font-family:var(--sans)}
+  .segbar span.on{background:var(--surface-3);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+  .segbar span i{font-style:normal;font-family:var(--num);font-size:10.5px;opacity:.55;margin-left:3px}
+  .srow{display:flex;gap:10px;padding:11px 18px;text-decoration:none;color:inherit;border-bottom:1px solid #221c25;position:relative}
+  .srow .glyph{width:22px;flex:none;display:flex;justify-content:center;padding-top:3px}
+  .srow .glyph i{width:7px;height:7px;border-radius:2px;display:block}
+  .srow.p .glyph i{background:var(--ok);box-shadow:0 0 8px rgba(74,213,152,.5)}
+  .srow.w .glyph i{background:var(--warn)}
+  .srow.r .glyph i{background:var(--neu)}
+  .srow .c{flex:1;min-width:0}
+  .srow .l1{display:flex;align-items:baseline;gap:8px}
+  .srow .no{font-family:var(--mono);font-size:12px;color:var(--ink-2);letter-spacing:.02em}
+  .srow .amt{margin-left:auto;font-family:var(--num);font-size:15px;font-weight:600}
+  .srow .who{font-size:12px;color:var(--ink);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .srow .l3{display:flex;align-items:center;gap:7px;margin-top:4px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .srow .l3 .st{font-family:var(--sans);font-weight:600}
+  .srow.p .l3 .st{color:var(--ok)}
+  .srow.w .l3 .st{color:var(--warn)}
+  .srow.r .l3 .st{color:var(--neu)}
+  .listend{padding:12px 18px 6px;text-align:center;font-family:var(--mono);font-size:10px;color:#655760;letter-spacing:.08em}
+  .swipehint{margin:10px 18px 0;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:linear-gradient(90deg,rgba(255,92,141,.12),transparent);border:1px solid #3d2430;font-size:11px;color:#f3c2d2}
+
+  /* ---------- detail ---------- */
+  .dhd{display:flex;align-items:center;gap:11px;padding:10px 18px 12px}
+  .dhd .back{width:32px;height:32px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink-2);flex:none}
+  .dhd .ti{flex:1}
+  .dhd .ti b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.03em}
+  .dhd .ti span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
+  .stamp{margin:0 18px 8px;border:1px solid #3d2430;border-radius:var(--r);background:
+      linear-gradient(180deg,rgba(255,92,141,.08),transparent 70%),var(--surface);padding:14px 15px 13px}
+  .stamp .top{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(74,213,152,.13);color:var(--ok);border:1px solid rgba(74,213,152,.25)}
+  .stamp .cap{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em}
+  .stamp .big{font-family:var(--num);font-size:40px;font-weight:600;letter-spacing:-.02em;line-height:1.05;margin:9px 0 2px}
+  .stamp .sub{font-size:11.5px;color:var(--ink-2)}
+  .stamp .ruler{display:flex;margin-top:13px;border-top:1px dashed #4a3742;padding-top:11px}
+  .stamp .ruler div{flex:1}
+  .stamp .ruler div+div{border-left:1px solid var(--line-2);padding-left:12px}
+  .stamp .ruler span{display:block;font-size:9.5px;color:var(--muted);letter-spacing:.04em}
+  .stamp .ruler b{display:block;font-family:var(--num);font-size:13.5px;font-weight:600;margin-top:3px}
+
+  .block{margin:0 18px 8px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+  .bh{display:flex;align-items:center;justify-content:space-between;padding:10px 13px;border-bottom:1px solid var(--line)}
+  .bh h3{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .bh a{font-size:10.5px;color:var(--accent);text-decoration:none;font-family:var(--mono)}
+  .mono-row{display:flex;align-items:center;gap:10px;padding:9px 13px;font-family:var(--mono);font-size:11.5px}
+  .mono-row+.mono-row{border-top:1px solid #221c25}
+  .mono-row dt{color:var(--muted);width:92px;flex:none;font-family:var(--sans);font-size:11px}
+  .mono-row dd{flex:1;min-width:0;word-break:break-all;color:var(--ink)}
+  .mono-row .cp{color:var(--muted);flex:none;display:grid;place-items:center}
+  .tl{padding:11px 13px 11px}
+  .ev{display:flex;gap:10px;position:relative;padding-bottom:10px}
+  .ev:last-child{padding-bottom:0}
+  .ev .rail{width:14px;flex:none;display:flex;flex-direction:column;align-items:center;padding-top:3px}
+  .ev .rail i{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 3px rgba(255,92,141,.14)}
+  .ev .rail .ln{width:1px;flex:1;background:var(--line-2);margin-top:4px}
+  .ev.off .rail i{background:var(--line-2);box-shadow:none}
+  .ev:last-child .rail .ln{display:none}
+  .ev .b{flex:1;min-width:0}
+  .ev .b b{display:block;font-size:12px;font-weight:600}
+  .ev .b span{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:2px}
+  .ev .b span.err{color:var(--bad)}
+  .note-b{margin:0 13px 12px;padding:10px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);font-size:11.5px;line-height:1.6;color:var(--ink-2)}
+  .dock{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 18px 20px;background:linear-gradient(180deg,rgba(15,12,17,.2),rgba(15,12,17,.97) 32%);backdrop-filter:blur(12px)}
+  .dock button{flex:1;min-height:44px;border-radius:11px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--ink);font-family:var(--sans);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+  .dock button.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .dock button.dgr{color:var(--bad);border-color:#4a2a2f;background:#221a1d}
+</style>
+<style>body{padding:0!important;background:#e9e1e5!important} .stage{padding:0!important;gap:0!important} .unit{display:none!important} .unit:nth-child(2){display:block!important;margin:0!important} .unit-label{display:none!important} .stage{justify-content:flex-start!important}</style></head>
+<body>
+<div class="stage">
+
+  <!-- B1 工作台 -->
+  <div class="unit">
+    <div class="unit-label"><b>B1</b><span>工作台</span></div>
+    <div class="screen">
+      <div class="status"><span>9:41</span><div class="status-icons"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="wifi"></span><span class="bat"></span></div></div>
+
+      <div class="hd">
+        <div class="t">
+          <div class="eyebrow">Misaki Shop</div>
+          <h1>今日待办 <span style="color:var(--accent)">73</span></h1>
+        </div>
+        <img class="avatar" src="assets/brand.png" alt="">
+        <a class="dots" href="#"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" />
+  <path d="M9 17v1a3 3 0 0 0 6 0v-1" /></svg></a>
+      </div>
+
+      <div class="content">
+        <div class="kpis">
+          <div class="kpi hero">
+            <div>
+              <div class="lbl"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6 -6l4 4l8 -8" />
+  <path d="M14 7l7 0l0 7" /></svg> 累计销售额</div>
+              <div class="v"><s>$</s>1,111.94</div>
+              <div class="foot">21 笔支付 · AOV $52.95</div>
+            </div>
+            <div class="mb">
+              <div class="r on"><span class="k">08</span><span class="tr"><i style="width:100%"></i></span><span class="n">$1,012</span></div>
+              <div class="r"><span class="k">09</span><span class="tr"><i style="width:9.4%"></i></span><span class="n">$94.94</span></div>
+              <div class="r"><span class="k">10</span><span class="tr"><i style="width:0.6%"></i></span><span class="n">$4.00</span></div>
+              <div class="r"><span class="k">07</span><span class="tr"><i style="width:0.2%"></i></span><span class="n">$1.00</span></div>
+            </div>
+          </div>
+          <div class="kpi"><div class="lbl">转化率</div><div class="v">25.3<u>%</u></div><div class="foot">21 / 83</div></div>
+          <div class="kpi"><div class="lbl">访客 UV</div><div class="v">74</div><div class="foot">PV 1,349</div></div>
+        </div>
+
+        <div class="sl"><h2>队列</h2><a href="#">全部 ›</a></div>
+        <div class="queue">
+          <a class="q hot" href="#">
+            <i class="bar"></i>
+            <span class="txt"><b>选品提交待确认</b><span>最早 10-20 13:10 · 客户在等</span></span>
+            <span class="n">12<em>单</em></span>
+          </a>
+          <a class="q" href="#">
+            <i class="bar"></i>
+            <span class="txt"><b>待支付订单</b><span>最早 07-23 · 可批量归档</span></span>
+            <span class="n">60<em>笔</em></span>
+          </a>
+          <a class="q calm" href="#">
+            <i class="bar"></i>
+            <span class="txt"><b>付款单待客户付款</b><span>PS-20261031-4510</span></span>
+            <span class="n">1<em>张</em></span>
+          </a>
+        </div>
+
+        <div class="sl"><h2>转化漏斗</h2><a href="#">统计 ›</a></div>
+        <div class="funnel">
+          <div class="fr"><span class="nm">访问</span><span class="bk"><i style="width:100%"></i><b>1,349 PV</b></span><span class="pc">100%</span></div>
+          <div class="fr"><span class="nm">下单</span><span class="bk"><i style="width:6.2%"></i><b>83</b></span><span class="pc">6.2%</span></div>
+          <div class="fr"><span class="nm">支付</span><span class="bk"><i style="width:1.6%"></i><b>21</b></span><span class="pc">1.6%</span></div>
+          <div class="cap"><span>独立访客 74</span><span>支付转化 25.3%</span></div>
+        </div>
+
+      </div>
+
+      <nav class="tabs">
+        <a class="tab on" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" />
+  <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></svg></span>概览</a>
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2" />
+  <path d="M14 8h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5m2 0v1.5m0 -9v1.5" /></svg><span class="bdg">60</span></span>订单</a>
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg></span>选品</a>
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M6 4v4" />
+  <path d="M6 12v8" />
+  <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M12 4v10" />
+  <path d="M12 18v2" />
+  <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M18 4v1" />
+  <path d="M18 9v11" /></svg></span>设置</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- B2 订单 -->
+  <div class="unit">
+    <div class="unit-label"><b>B2</b><span>订单列表</span></div>
+    <div class="screen">
+      <div class="status"><span>9:41</span><div class="status-icons"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="wifi"></span><span class="bat"></span></div></div>
+
+      <div class="hd">
+        <div class="t"><div class="eyebrow">83 records · updated 21:04</div><h1>订单</h1></div>
+        <a class="dots" href="#"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227" /></svg></a>
+        <a class="dots" href="#"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></a>
+      </div>
+
+      <div class="search"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" />
+  <path d="M21 21l-6 -6" /></svg> 订单号 / 邮箱 / IP / PayPal ID</div>
+      <div class="segbar">
+        <span class="on">全部<i>83</i></span><span>待支付<i>60</i></span><span>已支付<i>21</i></span><span>退款<i>2</i></span>
+      </div>
+
+      <div class="content" style="padding-left:0;padding-right:0;margin-top:8px">
+        <a class="srow p" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0059</span><span class="amt">$430.00</span></span>
+            <span class="who">Kirsten Andrade · kirstenmay99@gmail.com</span>
+            <span class="l3"><span class="st">已支付</span><span>·</span><span>Live Stream Depoist</span><span style="margin-left:auto">08-29 21:09</span></span>
+          </span>
+        </a>
+        <a class="srow p" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0055</span><span class="amt">$200.00</span></span>
+            <span class="who">Tiffany Nguyen · tiffanynguyen990@gmail.com</span>
+            <span class="l3"><span class="st">已支付</span><span>·</span><span>Live Stream Depoist</span><span style="margin-left:auto">08-27 22:03</span></span>
+          </span>
+        </a>
+        <a class="srow p" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0054</span><span class="amt">$177.00</span></span>
+            <span class="who">Alec Gomez · alecgomz@gmail.com</span>
+            <span class="l3"><span class="st">已支付</span><span>·</span><span>Mini Art Cards</span><span style="margin-left:auto">08-27 13:12</span></span>
+          </span>
+        </a>
+        <a class="srow w" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0083</span><span class="amt">$111.00</span></span>
+            <span class="who">未填写昵称 · 无邮箱</span>
+            <span class="l3"><span class="st">待支付</span><span>·</span><span>11231231</span><span style="margin-left:auto">11-01 09:30</span></span>
+          </span>
+        </a>
+        <a class="srow w" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0082</span><span class="amt">$174.99</span></span>
+            <span class="who">付款单 PS-20261031-A224 · 客户已确认</span>
+            <span class="l3"><span class="st">待支付</span><span>·</span><span>Lily Paypal danz</span><span style="margin-left:auto">10-31 23:52</span></span>
+          </span>
+        </a>
+        <a class="srow r" href="#">
+          <span class="glyph"><i></i></span>
+          <span class="c">
+            <span class="l1"><span class="no">#0077</span><span class="amt">$1.00</span></span>
+            <span class="who">314212212@qq.com · PayPal 全额退款</span>
+            <span class="l3"><span class="st">已退款</span><span>·</span><span>Live Stream Depoist</span><span style="margin-left:auto">09-06 21:12</span></span>
+          </span>
+        </a>
+
+        <div class="listend">第 1 / 9 页 · 上滑加载更多</div>
+        <div class="swipehint"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" />
+  <path d="M3 6a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <path d="M10 12l4 0" /></svg> 左滑待支付订单可批量归档</div>
+      </div>
+
+      <nav class="tabs">
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M5 16h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" />
+  <path d="M15 12h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-6a1 1 0 0 1 1 -1" />
+  <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1" /></svg></span>概览</a>
+        <a class="tab on" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16l-3 -2l-2 2l-2 -2l-2 2l-2 -2l-3 2" />
+  <path d="M14 8h-2.5a1.5 1.5 0 0 0 0 3h1a1.5 1.5 0 0 1 0 3h-2.5m2 0v1.5m0 -9v1.5" /></svg></span>订单</a>
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5l0 9l-8 4.5l-8 -4.5l0 -9l8 -4.5" />
+  <path d="M12 12l8 -4.5" />
+  <path d="M12 12l0 9" />
+  <path d="M12 12l-8 -4.5" />
+  <path d="M16 5.25l-8 4.5" /></svg></span>选品</a>
+        <a class="tab" href="#"><span class="w"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M6 4v4" />
+  <path d="M6 12v8" />
+  <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M12 4v10" />
+  <path d="M12 18v2" />
+  <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+  <path d="M18 4v1" />
+  <path d="M18 9v11" /></svg></span>设置</a>
+      </nav>
+    </div>
+  </div>
+
+  <!-- B3 详情 -->
+  <div class="unit">
+    <div class="unit-label"><b>B3</b><span>订单详情</span></div>
+    <div class="screen">
+      <div class="status"><span>9:41</span><div class="status-icons"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><span class="wifi"></span><span class="bat"></span></div></div>
+
+      <div class="dhd">
+        <a class="back" href="#"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" />
+  <path d="M5 12l6 6" />
+  <path d="M5 12l6 -6" /></svg></a>
+        <div class="ti"><b>#0059</b><span>2026-08-29 21:08:51</span></div>
+        <a class="dots" href="#"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+  <path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></a>
+      </div>
+
+      <div class="content" style="padding-bottom:78px">
+        <div class="stamp">
+          <div class="top">
+            <span class="pill"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg> 支付完成</span>
+            <span class="cap">PAYPAL · USD</span>
+          </div>
+          <div class="big">$430.00</div>
+          <div class="sub">Live Stream Depoist × 1</div>
+          <div class="ruler">
+            <div><span>已退款</span><b>$0.00</b></div>
+            <div><span>可退</span><b>$430.00</b></div>
+            <div><span>支付于</span><b>21:09:09</b></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="bh"><h3>支付凭证</h3><a href="#">复制全部</a></div>
+          <dl style="margin:0">
+            <div class="mono-row"><dt>Order ID</dt><dd>27U27711985411006</dd><span class="cp"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg></span></div>
+            <div class="mono-row"><dt>Capture</dt><dd>8GB41072WT997592R</dd><span class="cp"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" />
+  <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg></span></div>
+            <div class="mono-row"><dt>买家</dt><dd>Kirsten Andrade</dd></div>
+            <div class="mono-row"><dt>PayPal 邮箱</dt><dd>kirstenmay99@gmail.com</dd></div>
+          </dl>
+        </div>
+
+        <div class="block">
+          <div class="bh"><h3>时间线</h3><a href="#">退款 ›</a></div>
+          <div class="tl">
+            <div class="ev"><span class="rail"><i></i><span class="ln"></span></span><span class="b"><b>订单创建</b><span>08-29 21:08:51</span></span></div>
+            <div class="ev"><span class="rail"><i></i><span class="ln"></span></span><span class="b"><b>PayPal 扣款成功</b><span>08-29 21:09:09 · 18 秒</span></span></div>
+            <div class="ev"><span class="rail"><i></i><span class="ln"></span></span><span class="b"><b>买家感谢邮件</b><span>已送达 Kirsten 邮箱</span></span></div>
+            <div class="ev off"><span class="rail"><i></i></span><span class="b"><b>尚未退款</b><span class="err">可退余额 $430.00</span></span></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="bh"><h3>内部备注</h3><a href="#">编辑</a></div>
+          <div class="note-b">暂无备注。备注仅后台可见，不会出现在付款页与邮件里。</div>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10" />
+  <path d="M3 7l9 6l9 -6" /></svg> 重发邮件</button>
+        <button class="dgr" style="flex:1.5"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8v-3a1 1 0 0 0 -1 -1h-10a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1 -1 1h-12a2 2 0 0 1 -2 -2v-12" />
+  <path d="M20 12v4h-4a2 2 0 0 1 0 -4h4" /></svg> 发起退款</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

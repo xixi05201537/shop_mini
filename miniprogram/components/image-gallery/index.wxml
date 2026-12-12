@@ -1,0 +1,29 @@
+<view class="gallery">
+  <view class="gallery-actions">
+    <button class="btn btn-sm" disabled="{{disabled}}" bindtap="openLibrary">{{compact ? '选择图标' : '从资源库选择'}}</button>
+    <button wx:if="{{!compact}}" class="btn btn-sm" disabled="{{disabled || uploading}}" bindtap="chooseUpload">{{uploading ? '上传中…' : '相册 / 拍照上传'}}</button>
+  </view>
+  <block wx:if="{{!compact}}">
+    <view class="url-row"><input class="input" disabled="{{disabled}}" value="{{urlDraft}}" bindinput="onUrl" placeholder="图片地址或 /uploads/ 路径" /><button class="btn btn-sm" disabled="{{disabled}}" bindtap="addUrl">添加</button></view>
+    <text class="gallery-link" bindtap="pasteUrl">粘贴剪贴板中的图片地址</text>
+    <text class="gallery-hint">已选 {{previews.length}} 张 · 第一张为封面；手机截图请通过相册上传。</text>
+    <view class="gallery-grid">
+      <view wx:for="{{previews}}" wx:key="url" class="thumb">
+        <image src="{{item.src}}" mode="aspectFill" data-src="{{item.src}}" bindtap="preview" />
+        <view class="thumb-actions"><text wx:if="{{index === 0}}">封面</text><text wx:else data-index="{{index}}" data-cover="{{true}}" bindtap="move">设封面</text><text wx:if="{{index > 0}}" data-index="{{index}}" bindtap="move">前移</text><text data-index="{{index}}" bindtap="remove">移除</text></view>
+      </view>
+    </view>
+  </block>
+</view>
+<view wx:if="{{open}}" class="gallery-mask" catchtap="closeLibrary" catchtouchmove="noop">
+  <view class="library-sheet" catchtap="noop">
+    <view class="sheet-head"><text class="h2">选择图片</text><button class="btn btn-sm" bindtap="closeLibrary">关闭</button></view>
+    <view class="url-row"><input class="input" value="{{search}}" bindinput="onSearch" bindconfirm="searchLibrary" placeholder="搜索文件名" /><button class="btn btn-sm" disabled="{{busy}}" bindtap="searchLibrary">搜索</button></view>
+    <text wx:if="{{error}}" class="error-text">{{error}}</text>
+    <scroll-view scroll-y class="library-scroll" bindscrolltolower="moreLibrary">
+      <view class="gallery-grid"><view wx:for="{{library}}" wx:key="id" class="library-item" data-url="{{item.url}}" bindtap="select"><image src="{{item.src}}" mode="aspectFill" lazy-load /><text class="ellipsis">{{item.name}}</text></view></view>
+      <text class="gallery-hint">{{busy ? '加载中…' : library.length ? '已显示 ' + library.length + ' / ' + total : '没有匹配的图片'}}</text>
+      <button wx:if="{{!busy && (error || library.length < total)}}" class="btn btn-sm" bindtap="searchLibrary">{{error ? '重试' : '重新搜索'}}</button>
+    </scroll-view>
+  </view>
+</view>

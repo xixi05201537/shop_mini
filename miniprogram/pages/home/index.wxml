@@ -1,0 +1,160 @@
+<view class="page">
+  <nav-bar title="" back="{{false}}" placeholder="{{true}}" />
+
+  <view class="body">
+    <!-- 问候 + 今日待办 -->
+    <view class="greet">
+      <view class="greet-left">
+        <text class="kicker">{{today}} · {{greeting}}{{username ? '，' + username : ''}}</text>
+        <view class="greet-title">
+          <text class="h1">今日待办</text>
+          <text wx:if="{{!loading}}" class="greet-count num">{{queues.length ? queues[0].count + (queues[1] ? queues[1].count : 0) : 0}}</text>
+        </view>
+        <text class="sub greet-sub">{{headline}}</text>
+      </view>
+    </view>
+
+    <!-- 骨架 -->
+    <block wx:if="{{loading}}">
+      <view class="skeleton" style="height: 300rpx; margin-bottom: 20rpx;"></view>
+      <view class="skeleton" style="height: 140rpx; margin-bottom: 24rpx;"></view>
+      <view class="skeleton" style="height: 120rpx; margin-bottom: 16rpx;"></view>
+      <view class="skeleton" style="height: 120rpx;"></view>
+    </block>
+
+    <!-- 错误 -->
+    <view wx:elif="{{error}}" class="card error-card">
+      <text class="error-title">{{error}}</text>
+      <text class="sub">检查一下服务器地址，或者确认后台服务在运行。</text>
+      <view class="error-actions">
+        <view class="btn btn-sm" bindtap="refresh">重试</view>
+        <view class="btn btn-sm btn-primary" bindtap="fixServer">服务器设置</view>
+      </view>
+    </view>
+
+    <block wx:else>
+      <!-- 累计销售额 -->
+      <view class="hero">
+        <view class="hero-top">
+          <text class="hero-label">累计销售额</text>
+          <text class="hero-refund" wx:if="{{hero.refunded !== '$0.00'}}">已退 {{hero.refunded}}</text>
+        </view>
+        <text class="hero-amount num">{{hero.revenue}}</text>
+        <text class="hero-meta">{{hero.paidCount}} 笔已支付 · 客单价 {{hero.avgOrderValue}}</text>
+
+        <view wx:if="{{hero.segments.length}}" class="seg">
+          <view
+            wx:for="{{hero.segments}}"
+            wx:key="key"
+            class="seg-part seg-{{item.tone}}"
+            style="width: {{item.width}}%"
+          ></view>
+        </view>
+        <view class="seg-legend">
+          <text wx:for="{{hero.segments}}" wx:key="key" class="seg-item">
+            <text class="seg-dot seg-{{item.tone}}"></text>{{item.label}} {{item.count}}
+          </text>
+        </view>
+      </view>
+
+      <!-- 三个关键指标 -->
+      <view class="card metrics">
+        <view
+          wx:for="{{metrics}}"
+          wx:key="key"
+          class="metric {{item.key === 'uv' ? 'metric-tap' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onMetricTap"
+        >
+          <text class="metric-value num">{{item.value}}</text>
+          <text class="metric-label">{{item.label}}</text>
+        </view>
+      </view>
+
+      <!-- 常用入口 -->
+      <view class="quick">
+        <view class="quick-item" bindtap="goBills" hover-class="quick-hover">
+          <view class="quick-icon">
+            <text class="quick-glyph">¥</text>
+          </view>
+          <view class="quick-text">
+            <text class="quick-label">账单</text>
+            <text class="quick-desc">{{billsHint}}</text>
+          </view>
+          <view class="arrow"></view>
+        </view>
+        <view class="quick-item" bindtap="goMore" hover-class="quick-hover">
+          <view class="quick-icon more-icon">
+            <text class="quick-glyph">＋</text>
+          </view>
+          <view class="quick-text">
+            <text class="quick-label">更多</text>
+            <text class="quick-desc">全部经营工具</text>
+          </view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+
+      <!-- 待办队列 -->
+      <view wx:if="{{queues.length}}" class="section-head">
+        <text class="h2">待处理</text>
+        <text class="link" bindtap="goOrders">全部订单</text>
+      </view>
+      <view wx:if="{{queues.length}}" class="card">
+        <view
+          wx:for="{{queues}}"
+          wx:key="key"
+          class="todo"
+          data-url="{{item.url}}"
+          bindtap="goQueue"
+          hover-class="todo-hover"
+        >
+          <view class="todo-bar bar-{{item.tone}}"></view>
+          <view class="todo-text">
+            <text class="todo-title">{{item.title}}</text>
+            <text class="todo-detail ellipsis">{{item.detail}}</text>
+          </view>
+          <text class="todo-count num">{{item.count}}<text class="todo-unit">{{item.unit}}</text></text>
+          <view class="arrow"></view>
+        </view>
+      </view>
+
+      <view wx:if="{{!queues.length}}" class="card empty-card">
+        <text class="empty-icon">✓</text>
+        <text class="empty-title">没有待处理的事</text>
+        <text class="sub">订单和提交都清空了，可以歇一会儿。</text>
+      </view>
+
+      <!-- 最近成交 -->
+      <view class="section-head">
+        <text class="h2">最近成交</text>
+        <text class="link" bindtap="goOrders">共 {{recentTotal}} 单</text>
+      </view>
+      <view class="card">
+        <view
+          wx:for="{{recent}}"
+          wx:key="id"
+          class="order"
+          data-id="{{item.id}}"
+          bindtap="goOrder"
+          hover-class="todo-hover"
+        >
+          <view class="order-main">
+            <view class="order-row1">
+              <text class="order-no num">{{item.no}}</text>
+              <text class="order-buyer ellipsis">{{item.buyer}}</text>
+            </view>
+            <text class="order-product ellipsis">{{item.product}}</text>
+          </view>
+          <view class="order-right">
+            <text class="order-amount num">{{item.amount}}</text>
+            <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+          </view>
+        </view>
+        <view wx:if="{{!recent.length}}" class="empty">还没有订单</view>
+      </view>
+
+      <view class="safe-bottom"></view>
+    </block>
+  </view>
+</view>
