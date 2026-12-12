@@ -20,7 +20,7 @@ Page({
     queues: [],
     recent: [],
     recentTotal: 0,
-    billsHint: '收入、成本与净利润',
+    selectionCount: 0,
   },
 
   onLoad() {
@@ -80,6 +80,7 @@ Page({
             uv: stats ? stats.total_uv : 0,
           });
 
+          this.setData({ selectionCount: pending.count });
           tabbar.setBadges({ orders: view.summary.pendingCount, selection: pending.count });
           tabbar.sync(this.route, tabbar.getBadges());
 
@@ -166,7 +167,7 @@ Page({
     const { url } = e.currentTarget.dataset;
     if (!url) return;
     const path = url.split('?')[0];
-    const TABS = ['/pages/home/index', '/pages/orders/index', '/pages/selection/index', '/pages/more/index'];
+    const TABS = Object.keys(tabbar.TAB_INDEX);
 
     // tabBar 页面只能用 switchTab；navigateTo 跳 tab 页在真机上会直接失败
     if (TABS.indexOf(path) >= 0) {
@@ -196,8 +197,8 @@ Page({
     wx.navigateTo({ url: '/pages/stats/index' });
   },
 
-  goBills() {
-    wx.navigateTo({ url: '/pages/bills/index' });
+  goSelection() {
+    wx.navigateTo({ url: '/pages/selection/index' });
   },
 
   goMore() {

@@ -25,6 +25,7 @@
     "pages/settings/index",
     "pages/two-factor/index",
     "pages/stats/index",
+    "pages/simple/index",
     "pages/bills/index",
     "pages/bill-edit/index",
     "pages/bill-vouchers/index"
@@ -51,8 +52,8 @@
         "text": "订单"
       },
       {
-        "pagePath": "pages/selection/index",
-        "text": "选品"
+        "pagePath": "pages/simple/index",
+        "text": "记账"
       },
       {
         "pagePath": "pages/more/index",

@@ -1,3 +1,5 @@
+@import "../simple/tabs.wxss";
+
 /* 给悬浮新建按钮让出位置，最后一张卡不会被压住 */
 .page { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
 .error-card { padding: 40rpx 32rpx; }

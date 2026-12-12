@@ -1,0 +1,115 @@
+<nav-bar title="记账" back="{{false}}" />
+<view class="ledger-tabs">
+  <text class="selected">简单记</text>
+  <navigator open-type="navigate" url="/pages/bills/index">账单</navigator>
+</view>
+<view class="body">
+  <view class="row">
+    <picker mode="date" fields="month" value="{{month}}" bindchange="pickMonth"><view class="title">{{month}} ▾</view></picker>
+  </view>
+  <view wx:if="{{loading}}" class="skeleton" style="height:240rpx"></view>
+  <view wx:elif="{{error}}" class="card card-pad">{{error}} · 下拉重试</view>
+  <block wx:else>
+    <view class="row"><text class="sub">{{rateText}}</text>
+      <view class="seg">
+        <text class="{{display === 'CNY' ? 'active' : ''}}" data-currency="CNY" bindtap="switchCurrency">¥ 人民币</text>
+        <text class="{{display === 'USD' ? 'active' : ''}}" data-currency="USD" bindtap="switchCurrency">$ 美元</text>
+      </view>
+    </view>
+    <view class="card totals">
+      <view>支出 ({{symbol}})<text class="out">{{expense}}</text></view>
+      <view>收入 ({{symbol}})<text class="in">{{income}}</text></view>
+      <view>结余 ({{symbol}})<text>{{balance}}</text></view>
+    </view>
+    <view class="row">
+      <text class="title">{{stats ? '月度统计' : '收支明细'}} · {{filterLabel ? filterCount : count}} 笔</text>
+      <view class="seg">
+        <text class="{{!stats ? 'active' : ''}}" data-view="detail" bindtap="toggleView">明细</text>
+        <text class="{{stats ? 'active' : ''}}" data-view="stats" bindtap="toggleView">统计</text>
+      </view>
+    </view>
+    <view wx:if="{{!count}}" class="card card-pad">本月暂无记录，点右下角「＋」开始吧。</view>
+    <view wx:elif="{{stats}}" class="card card-pad">
+      <view class="seg">
+        <text class="{{!showIncome ? 'active' : ''}}" data-mode="expense" bindtap="toggleStats">支出</text>
+        <text class="{{showIncome ? 'active' : ''}}" data-mode="income" bindtap="toggleStats">收入</text>
+      </view>
+      <view wx:if="{{!report.count}}" class="report-empty">本月暂无{{showIncome ? '收入' : '支出'}}记录</view>
+      <block wx:else>
+        <view class="insights">
+          <view>笔均 · {{report.count}} 笔<text>{{symbol}}{{report.average}}</text></view>
+          <view>最大单笔<text>{{symbol}}{{report.largest}}</text></view>
+          <view>单日最高<text>{{symbol}}{{report.peak}}</text>{{report.peakDay}}</view>
+        </view>
+        <view class="report-title">分类排行</view>
+        <view class="sub">按金额排序 · 点分类查看对应明细</view>
+        <view wx:for="{{report.ranking}}" wx:key="tag" class="stat-line" data-tag="{{item.tag}}" bindtap="drillDown" hover-class="stat-active">
+          <view class="row"><view>{{index + 1}}　{{item.tag}} · {{item.percent}}%</view><text>{{symbol}}{{item.amount}} ›</text></view>
+          <view class="track"><view class="{{showIncome ? 'green' : ''}}" style="width:{{item.percent}}%"></view></view>
+        </view>
+        <view class="report-title">每日{{showIncome ? '收入' : '支出'}}</view>
+        <view class="sub">按日期倒序 · 点日期查看当天明细</view>
+        <view wx:for="{{report.daily}}" wx:key="date" class="stat-line" data-date="{{item.date}}" bindtap="drillDown" hover-class="stat-active">
+          <view class="row">{{item.label}}<text>{{symbol}}{{item.amount}} ›</text></view>
+          <view class="track"><view class="{{showIncome ? 'green' : ''}}" style="width:{{item.width}}%"></view></view>
+        </view>
+      </block>
+    </view>
+    <block wx:else>
+      <view wx:if="{{filterLabel}}" class="row filter-info">
+        <view>{{filterLabel}} · {{filterCount}} 笔 · {{symbol}}{{filterAmount}}</view>
+        <text bindtap="clearFilter">查看全部</text>
+      </view>
+      <view class="card day" wx:for="{{days}}" wx:key="date" wx:for-item="day">
+        <view class="row caption">{{day.label}}<text>支 {{symbol}}{{day.expense}}　收 {{symbol}}{{day.income}}</text></view>
+        <view class="swipe" wx:for="{{day.rows}}" wx:key="id">
+          <view class="ops" wx:if="{{openId === item.id}}">
+            <view data-id="{{item.id}}" bindtap="editEntry">修改</view>
+            <view class="remove" data-id="{{item.id}}" bindtap="removeEntry">删除</view>
+          </view>
+          <view class="row entry {{openId === item.id ? 'shift' : ''}}" data-id="{{item.id}}" bindtouchstart="swipeStart" bindtouchend="swipeEnd">
+          <view>{{item.tag}}<view class="sub">{{item.note}}</view></view>
+          <text class="{{item.incoming ? 'in' : 'out'}}">{{symbol}}{{item.amount}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+  </block>
+</view>
+<view wx:if="{{!editing && !loading && !error && !saving}}" class="fab" bindtap="openEntry" hover-class="fab-hover" aria-role="button" aria-label="记一笔">
+  <view class="fab-icon"><view class="fab-bar"></view><view class="fab-bar fab-bar-v"></view></view>
+</view>
+<block wx:if="{{editing}}">
+  <view class="mask" bindtap="closeEntry"></view>
+  <view class="sheet">
+    <view class="row head"><text class="title">{{editId ? '修改记录' : '记一笔'}}</text><view class="seg">
+        <text class="{{!kind ? 'active' : ''}}" data-kind="0" bindtap="chooseKind">支出</text>
+        <text class="{{kind ? 'active' : ''}}" data-kind="1" bindtap="chooseKind">收入</text>
+      </view><text bindtap="closeEntry">取消</text></view>
+    <scroll-view scroll-y class="fields">
+      <view class="field-body">
+      <view class="tags">
+        <text wx:for="{{categories[kind]}}" wx:key="*this" class="{{tag === item ? 'active' : ''}}" data-tag="{{item}}" bindtap="chooseTag">{{item}}</text>
+        <text class="{{!tag ? 'active' : ''}}" bindtap="chooseTag">＋ 自定义</text>
+      </view>
+      <input wx:if="{{!tag}}" maxlength="12" placeholder="输入新分类名称" value="{{custom}}" data-field="custom" bindinput="updateField" />
+      <picker mode="date" value="{{date}}" data-field="date" bindchange="updateField"><view class="row">日期<text>{{date}} ▾</text></view></picker>
+      <textarea class="note" fixed="{{true}}" auto-height="{{false}}" show-confirm-bar="{{false}}" maxlength="60" placeholder="备注（选填）" value="{{note}}" data-field="note" bindinput="updateField"></textarea>
+      </view>
+    </scroll-view>
+    <view class="pad">
+      <view class="row readout">
+        <text class="amount {{amount.length > 9 ? 'compact' : ''}}">{{currency === 'USD' ? '$' : '¥'}} {{amount || '0.00'}}</text>
+        <view class="seg">
+        <text class="{{currency === 'CNY' ? 'active' : ''}}" data-currency="CNY" bindtap="switchCurrency">¥ 人民币</text>
+        <text class="{{currency === 'USD' ? 'active' : ''}}" data-currency="USD" bindtap="switchCurrency">$ 美元</text>
+      </view>
+      </view>
+      <view class="key-grid">
+        <view wx:for="{{keys}}" wx:key="*this" class="key {{item === '清空' ? 'action' : ''}}" hover-class="pressed" hover-stay-time="70" data-key="{{item}}" bindtap="pressKey" aria-role="button">{{item}}</view>
+        <view class="key action erase" hover-class="pressed" data-key="退格" bindtap="pressKey" aria-role="button" aria-label="退格">⌫</view>
+        <view aria-role="button" class="key submit" bindtap="save">{{saving ? '保存中' : '保存'}}</view>
+      </view>
+    </view>
+  </view>
+</block>

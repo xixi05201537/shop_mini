@@ -73,13 +73,13 @@
 
       <!-- 常用入口 -->
       <view class="quick">
-        <view class="quick-item" bindtap="goBills" hover-class="quick-hover">
+        <view class="quick-item" bindtap="goSelection" hover-class="quick-hover">
           <view class="quick-icon">
-            <text class="quick-glyph">¥</text>
+            <image src="/assets/tab/selection-on.png" style="width:44rpx;height:44rpx" />
           </view>
           <view class="quick-text">
-            <text class="quick-label">账单</text>
-            <text class="quick-desc">{{billsHint}}</text>
+            <text class="quick-label">选品</text>
+            <text class="quick-desc">{{selectionCount ? selectionCount + ' 条待确认' : '选品单与提交'}}</text>
           </view>
           <view class="arrow"></view>
         </view>

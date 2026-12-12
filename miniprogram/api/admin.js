@@ -348,6 +348,14 @@ function retryLotteryDraw(id) {
 
 /* ---------------- 账单 ---------------- */
 
+function listSimpleEntries(month) {
+  return request({ url: '/api/admin/simple-entries', query: { month } });
+}
+
+function createSimpleEntry(data) {
+  return request({ url: '/api/admin/simple-entries', method: 'POST', data });
+}
+
 /** 账单列表（含汇总与当日汇率）。 */
 function listBills() {
   return request({ url: '/api/admin/bills' });
@@ -479,6 +487,14 @@ module.exports = {
   createLotteryCampaign,
   updateLotteryCampaign,
   retryLotteryDraw,
+  listSimpleEntries,
+  createSimpleEntry,
+  updateSimpleEntry(id, data) {
+    return request({ url: '/api/admin/simple-entries/' + id, method: 'PUT', data });
+  },
+  deleteSimpleEntry(id) {
+    return request({ url: '/api/admin/simple-entries/' + id, method: 'DELETE' });
+  },
   listBills,
   getBill,
   createBill,

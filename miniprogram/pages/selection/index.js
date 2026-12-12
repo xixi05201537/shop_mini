@@ -17,7 +17,6 @@ Page({
   },
 
   onShow() {
-    tabbar.sync(this.route, tabbar.getBadges());
     this.load();
   },
 
@@ -44,7 +43,6 @@ Page({
           const cards = sel.buildListCards(lists, subsByList);
           const summary = sel.summarize(lists, subsByList);
           tabbar.setBadges({ selection: summary.pendingCount });
-          tabbar.sync(this.route, tabbar.getBadges());
           this.setData({
             loading: false,
             error: '',

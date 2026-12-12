@@ -1,5 +1,9 @@
 <view class="page">
-  <nav-bar title="账单" subtitle="收入 − 成本 = 净利润" back="{{true}}" />
+  <nav-bar title="记账" back="{{true}}" />
+  <view class="ledger-tabs">
+    <navigator open-type="switchTab" url="/pages/simple/index">简单记</navigator>
+    <text class="selected">账单</text>
+  </view>
 
   <view wx:if="{{loading}}" class="body">
     <view class="skeleton" style="height: 300rpx; margin-bottom: 20rpx;"></view>

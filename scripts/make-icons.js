@@ -16,6 +16,7 @@ const ICONS = {
   home: 'layout-dashboard',
   orders: 'receipt-2',
   selection: 'package',
+  ledger: 'wallet',
   more: 'adjustments',
 };
 const COLORS = { '': '#8b7580', '-on': '#a62660' };

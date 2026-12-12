@@ -16,7 +16,7 @@ const GROUPS = [
   {
     title: '经营',
     items: [
-      { key: 'bills', label: '账单', desc: '收入、成本与净利润', url: '/pages/bills/index' },
+      { key: 'bills', label: '记账', desc: '简单记、收支统计与账单', url: '/pages/simple/index' },
       { key: 'payment-slips', label: '付款单', desc: '专属付款链接', url: '/pages/payment-slips/index' },
       { key: 'profiles', label: '资料夹', desc: '按买家归档资料', url: '/pages/profiles/index' },
       { key: 'lottery', label: '抽奖', desc: '活动、奖品与记录', url: '/pages/lottery/index' },
@@ -58,6 +58,7 @@ Page({
 
   go(e) {
     const url = e.currentTarget.dataset.url;
+    if (tabbar.TAB_INDEX[url] !== undefined) return wx.switchTab({ url });
     if (url) wx.navigateTo({ url });
   },
 

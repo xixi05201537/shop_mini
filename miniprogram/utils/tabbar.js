@@ -6,7 +6,7 @@
 const TAB_INDEX = {
   '/pages/home/index': 0,
   '/pages/orders/index': 1,
-  '/pages/selection/index': 2,
+  '/pages/simple/index': 2,
   '/pages/more/index': 3,
 };
 
