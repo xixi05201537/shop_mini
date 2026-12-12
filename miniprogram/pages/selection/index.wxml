@@ -1,0 +1,100 @@
+<view class="page">
+  <view class="head">
+    <text class="kicker">{{summary.listCount}} 张选品单 · {{summary.publishedCount}} 张已发布</text>
+    <text class="head-title">选品</text>
+    <view class="summary-row">
+      <view class="summary-cell">
+        <text class="summary-value num">{{summary.pendingCount}}</text>
+        <text class="summary-label">待确认</text>
+      </view>
+      <view class="summary-cell">
+        <text class="summary-value num">{{summary.confirmedCount}}</text>
+        <text class="summary-label">已确认</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view class="tab {{tab === 'lists' ? 'on' : ''}}" data-tab="lists" bindtap="switchTab">选品单</view>
+    <view class="tab {{tab === 'subs' ? 'on' : ''}}" data-tab="subs" bindtap="switchTab">
+      客户提交<text wx:if="{{summary.pendingCount}}" class="tab-dot"></text>
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 200rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 200rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card error-card"><text class="error-title">{{error}}</text></view>
+  </view>
+
+  <block wx:else>
+    <!-- 选品单 -->
+    <view wx:if="{{tab === 'lists'}}" class="body">
+      <view wx:if="{{!cards.length}}" class="empty">还没有选品单，去后台建一张</view>
+      <view
+        wx:for="{{cards}}"
+        wx:key="id"
+        class="card list-card"
+        data-id="{{item.id}}"
+        bindtap="goList"
+        hover-class="card-hover"
+      >
+        <view class="list-top">
+          <text class="list-title ellipsis">{{item.title}}</text>
+          <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+        </view>
+        <text wx:if="{{item.intro}}" class="list-intro ellipsis">{{item.intro}}</text>
+        <view class="list-meta">
+          <text class="list-meta-item num">{{item.itemCount}} 个商品</text>
+          <text class="list-meta-item num">{{item.subCount}} 份提交</text>
+          <text wx:if="{{item.pendingCount}}" class="list-meta-hot num">待确认 {{item.pendingCount}}</text>
+          <text class="list-meta-time">{{item.updatedAt}}</text>
+        </view>
+        <view class="list-actions">
+          <view class="btn btn-sm" catchtap="copyShare" data-slug="{{item.slug}}">复制客户链接</view>
+          <view class="btn btn-sm">查看提交</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 客户提交 -->
+    <view wx:elif="{{tab === 'subs'}}" class="body">
+      <view class="filters">
+        <view class="chip {{subFilter === 'pending' ? 'on' : ''}}" data-key="pending" bindtap="switchSubFilter">待确认</view>
+        <view class="chip {{subFilter === 'confirmed' ? 'on' : ''}}" data-key="confirmed" bindtap="switchSubFilter">已确认</view>
+        <view class="chip {{subFilter === 'all' ? 'on' : ''}}" data-key="all" bindtap="switchSubFilter">全部</view>
+      </view>
+
+      <view wx:if="{{!filteredSubs.length}}" class="empty">这个状态下没有提交</view>
+
+      <view class="card">
+        <view
+          wx:for="{{filteredSubs}}"
+          wx:key="id"
+          class="sub"
+          data-id="{{item.id}}"
+          bindtap="goSubmission"
+          hover-class="card-hover"
+        >
+          <view class="sub-l1">
+            <text class="sub-no num">{{item.no}}</text>
+            <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+            <text class="sub-amount num">{{item.totalAmount}}</text>
+          </view>
+          <text class="sub-list">选品单：{{item.listTitle}}</text>
+          <text class="sub-contact ellipsis">{{item.contact}}</text>
+          <view class="sub-l3">
+            <text class="sub-meta num">{{item.itemKinds}} 种 · {{item.totalQty}} 件</text>
+            <text wx:if="{{item.revisions}}" class="sub-meta">改过 {{item.revisions}} 次</text>
+            <text class="sub-time">{{item.time}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </block>
+</view>

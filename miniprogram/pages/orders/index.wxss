@@ -1,0 +1,211 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: #fffaf8;
+  padding: calc(env(safe-area-inset-top) + 120rpx) 0 8rpx;
+}
+.header-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 12rpx 32rpx 20rpx;
+}
+.header-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin-top: 4rpx;
+}
+.header-actions { display: flex; gap: 8rpx; }
+.icon-btn {
+  height: 64rpx;
+  padding: 0 16rpx;
+  border-radius: 20rpx;
+  border: 1rpx solid #f0dde3;
+  background: #fff;
+  display: flex;
+  align-items: center;
+}
+.icon-btn.on {
+  background: #a62660;
+  border-color: #a62660;
+}
+.icon-btn.on .icon-text { color: #fff; }
+.icon-text {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #5b414d;
+}
+.header-actions .archive-btn { width:auto; min-width:0; margin:0; line-height:normal; }
+.archive-btn::after { border:none; }
+.archive-btn[disabled] { opacity:0.6; }
+
+/* 搜索 */
+.search {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin: 0 32rpx 16rpx;
+  padding: 0 24rpx;
+  height: 84rpx;
+  background: #fff;
+  border: 1rpx solid #f0dde3;
+  border-radius: 24rpx;
+}
+.search-icon {
+  width: 24rpx;
+  height: 24rpx;
+  border: 3rpx solid #b7a4ae;
+  border-radius: 50%;
+  position: relative;
+  flex: none;
+}
+.search-icon::after {
+  content: '';
+  position: absolute;
+  right: -8rpx;
+  bottom: -6rpx;
+  width: 12rpx;
+  height: 3rpx;
+  background: #b7a4ae;
+  transform: rotate(45deg);
+  border-radius: 2rpx;
+}
+.search-input {
+  flex: 1;
+  font-size: 27rpx;
+  color: #2a1620;
+}
+.search-ph { color: #b7a4ae; }
+.search-clear {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: #f0dde3;
+  color: #8b7580;
+  font-size: 28rpx;
+  line-height: 36rpx;
+  text-align: center;
+  flex: none;
+}
+
+/* 筛选 */
+.chips {
+  white-space: nowrap;
+  padding: 0 32rpx 4rpx;
+}
+.chips view { display: inline-flex; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  height: 64rpx;
+  padding: 0 24rpx;
+  margin-right: 12rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #f0dde3;
+  background: #fff;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: #5b414d;
+}
+.chip.on {
+  background: #2a1620;
+  border-color: #2a1620;
+  color: #fff;
+}
+.chip-count {
+  font-size: 21rpx;
+  opacity: 0.55;
+}
+.chip-note {
+  background: #fbeaf1;
+  border-color: #f2d4e1;
+  color: #8a1f50;
+}
+
+/* 列表 */
+.list {
+  margin:12rpx 32rpx 0;
+}
+.row {
+  display: flex;
+  padding:24rpx;
+}
+.row + .row { border-top: 1rpx solid #f0dde3; }
+.row-hover { background: #fdf6f9; }
+
+.row-main { flex: 1; min-width: 0; }
+.row-l1 {
+  display: flex;
+  align-items: baseline;
+  gap:12rpx;
+}
+.row-no {
+  font-size:26rpx;
+  font-weight: 700;
+  color:#8a1f50;
+  flex:none;
+  letter-spacing: 0.01em;
+}
+.row-time {
+  font-size:21rpx;
+  color: #8b7580;
+  flex:none;
+  margin-left:auto;
+}
+.row-amount {
+  margin-left: auto;
+  font-size:30rpx;
+  font-weight: 700;
+  color: #2a1620;
+  flex:none;
+}
+.row-l2 { display:flex; align-items:center; gap:12rpx; margin-top:6rpx; }
+.row-buyer {
+  font-size:24rpx;
+  color:#8b7580;
+  flex:1;
+  min-width:0;
+}
+.row-l3 {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top:10rpx;
+}
+.row-email { flex:1; min-width:0; font-size:22rpx; color:#8b7580; }
+.row-tags { display:flex; gap:12rpx; align-items:center; margin-top:10rpx; }
+.row-note { display:block; margin-top:8rpx; font-size:23rpx; color:#8a1f50; overflow-wrap:anywhere; }
+.row-product {
+  font-size:25rpx;
+  color:#5b414d;
+  flex: 1;
+  min-width: 0;
+}
+.row-archived {
+  font-size: 21rpx;
+  color: #b7a4ae;
+  flex: none;
+}
+
+.pager {
+  text-align: center;
+  padding: 28rpx 0 8rpx;
+  font-size: 23rpx;
+  color: #8b7580;
+}
+
+.error-card {
+  padding: 40rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+.error-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #a02230;
+}

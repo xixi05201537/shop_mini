@@ -1,0 +1,61 @@
+<view class="page">
+  <view class="head">
+    <text class="kicker">Misaki Shop</text>
+    <text class="head-title">更多</text>
+    <text class="sub">{{username ? '当前账号 ' + username : '未登录'}}</text>
+  </view>
+
+  <view class="body">
+    <view wx:for="{{groups}}" wx:key="title" class="group">
+      <text class="group-title">{{item.title}}</text>
+      <view class="card">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="entry"
+          wx:key="key"
+          class="entry"
+          data-url="{{entry.url}}"
+          bindtap="go"
+          hover-class="entry-hover"
+        >
+          <view class="entry-text">
+            <text class="entry-label">{{entry.label}}</text>
+            <text class="entry-desc">{{entry.desc}}</text>
+          </view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="group">
+      <text class="group-title">连接</text>
+      <view class="card">
+        <view class="entry" bindtap="toggleServer" hover-class="entry-hover">
+          <view class="entry-text">
+            <text class="entry-label">服务器地址</text>
+            <text class="entry-desc ellipsis">{{server}}</text>
+          </view>
+          <text class="entry-action">{{showServer ? '收起' : '修改'}}</text>
+        </view>
+        <view wx:if="{{showServer}}" class="server-editor">
+          <input
+            class="input"
+            value="{{serverInput}}"
+            placeholder="https://shop.example.com"
+            placeholder-class="ph"
+          />
+          <view class="btn btn-sm btn-primary" bindtap="saveServer">保存</view>
+        </view>
+        <view class="entry" bindtap="logout" hover-class="entry-hover">
+          <view class="entry-text">
+            <text class="entry-label danger">退出登录</text>
+            <text class="entry-desc">清除本机的会话</text>
+          </view>
+          <view class="arrow"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="safe-bottom"></view>
+  </view>
+</view>

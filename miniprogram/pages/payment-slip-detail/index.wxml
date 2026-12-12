@@ -1,0 +1,64 @@
+<view class="page">
+  <nav-bar title="{{isNew ? '新建付款单' : (editing ? '编辑付款单' : slip.no || '付款单')}}" />
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height:260rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card card-pad"><text class="error-title">{{error}}</text><button class="btn" bindtap="load">重新读取</button></view></view>
+  <block wx:elif="{{editing}}">
+    <view class="body editor">
+      <view class="card card-pad">
+        <text class="h2">1 · 基本信息</text>
+        <view class="field"><text class="field-label">标题 *</text><input class="input" maxlength="200" value="{{form.title}}" data-key="title" bindinput="onField" placeholder="例如：商品定金 / 尾款" /></view>
+        <view class="field"><text class="field-label">给客户的留言 *</text><textarea class="textarea" maxlength="5000" value="{{form.message}}" data-key="message" bindinput="onField" placeholder="付款内容、注意事项、交付时间等" /></view>
+      </view>
+      <view class="card card-pad"><text class="h2">2 · 图片</text><image-gallery value="{{images}}" disabled="{{saving}}" bindchange="onImages" bindbusy="onUploadBusy" /></view>
+      <view class="card card-pad">
+        <text class="h2">3 · 金额</text>
+        <view class="mode-tabs"><view class="mode-tab {{form.mode === 'items' ? 'on' : ''}}" data-mode="items" bindtap="setMode">明细计价</view><view class="mode-tab {{form.mode === 'single' ? 'on' : ''}}" data-mode="single" bindtap="setMode">单一金额</view></view>
+        <view class="field"><text class="field-label">货币</text><picker range="{{currencies}}" bindchange="setCurrency"><view class="input picker-value">{{form.currency}}<text>更改 ›</text></view></picker></view>
+        <view wx:if="{{form.mode === 'single'}}" class="field"><text class="field-label">金额 *</text><input class="input" type="digit" value="{{form.amount}}" data-key="amount" bindinput="onField" placeholder="0.00" /></view>
+        <block wx:else>
+          <view wx:for="{{items}}" wx:key="index" class="item-editor">
+            <view class="item-head"><text>明细 {{index + 1}}</text><text class="remove-link" data-index="{{index}}" bindtap="removeItem">移除</text></view>
+            <input class="input" value="{{item.name}}" data-index="{{index}}" data-key="name" bindinput="onItem" placeholder="项目名称 *" />
+            <view class="two-fields"><view class="field"><text class="field-label">数量</text><input class="input" type="number" value="{{item.qty}}" data-index="{{index}}" data-key="qty" bindinput="onItem" /></view><view class="field"><text class="field-label">单价</text><input class="input" type="digit" value="{{item.price}}" data-index="{{index}}" data-key="price" bindinput="onItem" placeholder="0.00" /></view></view>
+          </view>
+          <button class="btn" bindtap="addItem">＋ 添加一行</button>
+        </block>
+        <view class="total-row"><text>应付合计</text><text class="num">{{form.currency}} {{totalText}}</text></view>
+      </view>
+      <view class="card card-pad">
+        <text class="h2">4 · 客户与有效期</text>
+        <view wx:if="{{!isNew}}" class="switch-row"><view><text>保持原有效期</text><text class="field-hint">关闭后将从保存时重新计算有效期</text></view><switch checked="{{form.expires_days === -1}}" bindchange="keepExpiry" /></view>
+        <block wx:if="{{form.expires_days !== -1}}">
+          <view class="field"><text class="field-label">有效期</text><picker range="{{expiryLabels}}" value="{{expiryIndex}}" bindchange="setExpiry"><view class="input picker-value">{{expiryLabels[expiryIndex]}}<text>更改 ›</text></view></picker></view>
+          <view wx:if="{{expiryIndex === 5}}" class="field"><input class="input" type="number" value="{{form.expires_days}}" data-key="expires_days" bindinput="onField" placeholder="0–365 天，0 为永久" /></view>
+        </block>
+        <view class="switch-row"><view><text>开启客户确认步骤</text><text class="field-hint">客户可先确认，在有效期内回来付款</text></view><switch checked="{{form.require_confirm}}" data-key="require_confirm" bindchange="toggleFlag" /></view>
+        <view class="switch-row"><text>客户填写邮箱</text><switch checked="{{form.show_email_input}}" data-key="show_email_input" bindchange="toggleFlag" /></view>
+        <view wx:if="{{form.show_email_input}}" class="switch-row nested"><text>邮箱必填</text><switch checked="{{form.email_required}}" data-key="email_required" bindchange="toggleFlag" /></view>
+        <view class="switch-row"><text>客户填写昵称</text><switch checked="{{form.show_nickname_input}}" data-key="show_nickname_input" bindchange="toggleFlag" /></view>
+        <view wx:if="{{form.show_nickname_input}}" class="switch-row nested"><text>昵称必填</text><switch checked="{{form.nickname_required}}" data-key="nickname_required" bindchange="toggleFlag" /></view>
+      </view>
+    </view>
+    <view class="action-bar"><button wx:if="{{!isNew}}" class="btn" disabled="{{saving || uploading}}" bindtap="cancelEdit">取消</button><button class="btn btn-primary" disabled="{{saving || uploading}}" loading="{{saving}}" bindtap="save">{{uploading ? '图片上传中…' : '保存付款单'}}</button></view>
+  </block>
+  <block wx:else>
+    <view class="body editor">
+      <view wx:if="{{created}}" class="card card-pad"><text class="h2">付款单已创建</text><text class="sub">复制下方付款链接，发给客户。</text></view>
+      <view class="card card-pad">
+        <view class="l1"><text class="title">{{slip.title}}</text><text class="badge badge-neutral">{{display === 'pending' ? '待支付' : display === 'confirmed' ? '已确认' : display === 'paid' ? '已支付' : display === 'cancelled' ? '已取消' : '已过期'}}</text></view>
+        <text class="message">{{slip.message}}</text>
+        <view class="total-row"><text>应付合计</text><text class="num">{{slip.currency}} {{totalText}}</text></view>
+        <view class="kv"><text class="kv-key">编号</text><text class="kv-val num">{{slip.no}}</text></view>
+        <view class="kv"><text class="kv-key">模式</text><text class="kv-val">{{slip.mode === 'items' ? '明细计价' : '单一金额'}}</text></view>
+        <view class="kv"><text class="kv-key">买家</text><text class="kv-val">{{slip.buyer_nickname || slip.buyer_email || '尚未认领'}}</text></view>
+        <view class="kv"><text class="kv-key">有效期</text><text class="kv-val">{{slip.expires_at || '永久有效'}}</text></view>
+        <view wx:if="{{slip.order_no}}" class="kv"><text class="kv-key">关联订单</text><text class="kv-val">{{slip.order_no}}</text></view>
+      </view>
+      <view wx:if="{{previews.length}}" class="detail-images"><image wx:for="{{previews}}" wx:key="*this" src="{{item}}" mode="aspectFill" data-src="{{item}}" bindtap="previewImage" /></view>
+      <view wx:if="{{slip.mode === 'items'}}" class="card card-pad"><text class="h2">计价明细</text><view wx:for="{{items}}" wx:key="index" class="kv"><text>{{item.name}}</text><text class="kv-val">{{item.qty}} × {{item.price}} {{slip.currency}}</text></view></view>
+      <button class="btn btn-primary" bindtap="copyLink">复制付款链接</button>
+      <button wx:if="{{display !== 'paid' && display !== 'cancelled'}}" class="btn" bindtap="startEdit">编辑付款单</button>
+      <button wx:if="{{display !== 'paid' && display !== 'cancelled'}}" class="btn btn-danger" bindtap="cancelSlip">作废付款单</button>
+    </view>
+  </block>
+</view>

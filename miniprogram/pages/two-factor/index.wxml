@@ -1,0 +1,42 @@
+<view class="page">
+  <nav-bar title="账号安全" back="{{true}}" />
+  <view class="head"><text class="kicker">账号安全</text><text class="head-title">两步验证</text></view>
+  <view class="body">
+    <view wx:if="{{error}}" class="card error-card security-card"><text class="error-title">{{error}}</text></view>
+    <button wx:if="{{!ready}}" class="btn" disabled="{{busy || loading}}" bindtap="loadStatus">{{loading ? '读取中…' : '重新读取状态'}}</button>
+    <block wx:if="{{ready}}">
+      <view class="card card-pad security-card">
+        <text class="field-label">{{enabled ? '已启用' : '未启用'}}两步验证</text>
+        <text wx:if="{{enabled}}" class="field-hint">剩余恢复码 {{recoveryCount}} 个</text>
+        <button class="btn" disabled="{{busy || loading}}" bindtap="loadStatus">刷新状态</button>
+      </view>
+      <view wx:if="{{recoveryCodes.length}}" class="card card-pad security-card">
+        <text class="field-label">请立即保存恢复码</text>
+        <text class="field-hint">明文仅展示这一次，每个码只能使用一次。离开此页或切到后台后不再显示。</text>
+        <text wx:for="{{recoveryCodes}}" wx:key="*this" class="recovery-code" selectable>{{item}}</text>
+        <button class="btn" bindtap="dismissRecovery">已保存，隐藏恢复码</button>
+      </view>
+      <view wx:if="{{!enabled}}" class="card card-pad security-card">
+        <block wx:if="{{!secret}}">
+          <text class="field-hint">使用验证器手工添加账号，完成后输入动态码启用。生成密钥不会立即启用两步验证。</text>
+          <button class="btn btn-primary" loading="{{busy}}" disabled="{{busy || loading}}" bindtap="setup">生成绑定密钥</button>
+        </block>
+        <block wx:else>
+          <text class="field-label">在验证器中手工添加密钥</text>
+          <text class="secret" selectable>{{secret}}</text>
+          <button class="btn" bindtap="copySecret">复制密钥</button>
+          <text class="field-hint">请在 10 分钟内完成；重新登录后需重新生成密钥。</text>
+          <view class="field"><text class="field-label">6 位动态码</text><input class="input" type="text" maxlength="6" value="{{code}}" data-key="code" bindinput="onField" /></view>
+          <button class="btn btn-primary" loading="{{busy}}" disabled="{{busy || loading}}" bindtap="enable">验证并启用</button>
+          <button class="btn" disabled="{{busy || loading}}" bindtap="cancelSetup">取消本次绑定</button>
+        </block>
+      </view>
+      <view wx:else class="card card-pad security-card">
+        <view class="field"><text class="field-label">管理员密码</text><input class="input" password value="{{password}}" data-key="password" bindinput="onField" /></view>
+        <view class="field"><text class="field-label">当前动态码或恢复码</text><input class="input" type="text" maxlength="64" value="{{code}}" data-key="code" bindinput="onField" /></view>
+        <button class="btn" loading="{{busy}}" disabled="{{busy || loading}}" bindtap="disable">关闭两步验证</button>
+      </view>
+    </block>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

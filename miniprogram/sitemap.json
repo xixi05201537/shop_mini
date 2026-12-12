@@ -1,0 +1,4 @@
+{
+  "desc": "后台管理小程序不对外索引",
+  "rules": [{ "action": "disallow", "page": "*" }]
+}

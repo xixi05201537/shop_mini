@@ -1,0 +1,16 @@
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="pagePath"
+    class="tab {{item.selected ? 'on' : ''}}"
+    data-index="{{index}}"
+    data-path="{{item.pagePath}}"
+    bindtap="switchTab"
+  >
+    <view class="tab-icon">
+      <image class="tab-img" src="{{item.icon}}{{item.selected ? '-on' : ''}}.png" mode="aspectFit" />
+      <view wx:if="{{item.badge}}" class="tab-badge num">{{item.badge}}</view>
+    </view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

@@ -1,0 +1,301 @@
+<view class="page">
+  <nav-bar
+    title="订单 {{order.order_no || ''}}"
+    subtitle="{{summary.hasRefund ? '含退款' : ''}}"
+    back="{{true}}"
+  />
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 300rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 240rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 200rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card error-card">
+      <text class="error-title">{{error}}</text>
+      <view class="btn btn-sm" style="margin-top: 20rpx;" bindtap="load">重试</view>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="body">
+      <!-- 金额摘要 -->
+      <view class="hero status-{{order.status}}">
+        <view class="hero-top">
+          <view class="hero-tag">{{summary.statusText}}</view>
+          <button class="hero-more" bindtap="toggleActions">更多 ⋯</button>
+        </view>
+        <text class="hero-amount num">{{summary.amount}}</text>
+        <text class="hero-product">{{summary.productLine}}</text>
+        <view class="hero-grid">
+          <view class="hero-cell">
+            <text class="hero-label">已退款</text>
+            <text class="hero-value num">{{summary.refunded}}</text>
+          </view>
+          <view class="hero-cell">
+            <text class="hero-label">可退余额</text>
+            <text class="hero-value num">{{summary.refundable}}</text>
+          </view>
+          <view class="hero-cell">
+            <text class="hero-label">支付于</text>
+            <text class="hero-value num">{{summary.paidTime}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 买家 -->
+      <view class="card block">
+        <view class="block-head"><text class="block-title">买家</text></view>
+        <view class="kv" bindtap="copyEmail">
+          <text class="kv-key">付款人</text>
+          <text class="kv-val">{{payerNameText}}</text>
+        </view>
+        <view class="kv" bindtap="copyEmail">
+          <text class="kv-key">PayPal 邮箱</text>
+          <text class="kv-val ellipsis">{{payerEmailText}}</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">下单填写</text>
+          <text class="kv-val">{{order.form_nickname || order.form_email ? (order.form_nickname || '无昵称') + ' · ' + (order.form_email || '无邮箱') : '未填写'}}</text>
+        </view>
+      </view>
+
+      <!-- 支付凭证 -->
+      <view class="card block">
+        <view class="block-head"><text class="block-title">支付凭证</text></view>
+        <view class="kv" bindtap="copyPaypal">
+          <text class="kv-key">PayPal 订单</text>
+          <text class="kv-val mono ellipsis">{{order.paypal_order_id || '-'}}</text>
+          <text class="kv-act">复制</text>
+        </view>
+        <view class="kv" bindtap="copyCapture">
+          <text class="kv-key">Capture ID</text>
+          <text class="kv-val mono ellipsis">{{order.paypal_capture_id || '-'}}</text>
+          <text class="kv-act">复制</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">创建时间</text>
+          <text class="kv-val num">{{createdAtText}}</text>
+        </view>
+      </view>
+
+      <!-- 流转 -->
+      <view class="card block">
+        <view class="block-head"><text class="block-title">流转</text></view>
+        <view class="timeline">
+          <view wx:for="{{timeline}}" wx:key="key" class="event {{item.done ? 'done' : ''}} {{item.warn ? 'warn' : ''}}">
+            <view class="event-rail">
+              <view class="event-dot"></view>
+              <view wx:if="{{index < timeline.length - 1}}" class="event-line"></view>
+            </view>
+            <view class="event-body">
+              <text class="event-title">{{item.title}}</text>
+              <text class="event-time ellipsis">{{item.time}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 邮件 -->
+      <view class="card block">
+        <view class="block-head"><text class="block-title">邮件通知</text></view>
+        <view class="mail-row">
+          <view class="mail-info">
+            <text class="mail-title">买家感谢邮件</text>
+            <text class="mail-target ellipsis">{{order.form_email || order.payer_email || '无收件地址'}}</text>
+          </view>
+          <view class="btn btn-sm" data-type="buyer" bindtap="resendEmail">重发</view>
+        </view>
+        <view class="mail-row">
+          <view class="mail-info">
+            <text class="mail-title">管理员通知</text>
+            <text class="mail-target ellipsis">发到后台配置的管理员邮箱</text>
+          </view>
+          <view class="btn btn-sm" data-type="admin" bindtap="resendEmail">重发</view>
+        </view>
+        <view wx:if="{{order.mail_last_error}}" class="mail-error">{{order.mail_last_error}}</view>
+      </view>
+
+      <!-- 设备与风险 -->
+      <view wx:if="{{risk.length}}" class="card block">
+        <view class="block-head">
+          <text class="block-title">设备与风险</text>
+          <text class="block-link" bindtap="openSameIp">同 IP 订单</text>
+        </view>
+        <view wx:for="{{risk}}" wx:key="label" class="kv">
+          <text class="kv-key">{{item.label}}</text>
+          <text class="kv-val {{item.mono ? 'mono' : ''}} ellipsis">{{item.value}}</text>
+        </view>
+      </view>
+
+      <!-- 关联订单 -->
+      <view class="card block">
+        <view class="block-head">
+          <text class="block-title">关联订单</text>
+          <text class="block-link" bindtap="openRelated">管理</text>
+        </view>
+        <view class="kv">
+          <text class="kv-key">说明</text>
+          <text class="kv-val">把同一买家的多笔订单串起来便于核对</text>
+        </view>
+      </view>
+
+      <!-- 备注 -->
+      <view class="card block" id="order-notes">
+        <view class="block-head">
+          <text class="block-title">订单与付款人备注</text>
+          <text wx:if="{{!noteEditing}}" class="block-link" bindtap="startEditNote">编辑</text>
+        </view>
+        <block wx:if="{{!noteEditing}}">
+          <view class="note-view">
+            <text wx:if="{{order.order_note}}" class="note-text">{{order.order_note}}</text>
+            <text wx:else class="note-empty">暂无备注。备注只在后台可见，不会出现在付款页与邮件里。</text>
+          </view>
+          <view class="note-view">
+            <text class="note-label">付款人备注</text>
+            <text wx:if="{{order.payer_note}}" class="note-text">{{order.payer_note}}</text>
+            <text wx:else class="note-empty">暂无付款人备注，点击“编辑”即可设置。</text>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="field">
+            <text class="field-label">订单备注</text>
+            <textarea
+              class="textarea"
+              maxlength="-1"
+              value="{{orderNote}}"
+              placeholder="仅内部可见"
+              bindinput="onOrderNoteInput"
+              auto-height
+            />
+          </view>
+          <view class="field">
+            <text class="field-label">付款人备注</text>
+            <input class="input" maxlength="-1" value="{{payerNote}}" placeholder="例如：常客、打包发货" bindinput="onPayerNoteInput" />
+            <text class="field-hint">非空备注在后端识别到 PayPal 付款人 ID 时同步到该付款人的订单；清空只修改当前订单。</text>
+          </view>
+          <view class="note-actions">
+            <button class="btn btn-sm" disabled="{{savingNote}}" bindtap="cancelEditNote">取消</button>
+            <button class="btn btn-sm btn-primary" disabled="{{savingNote}}" bindtap="saveNote">{{savingNote ? '保存中…' : '保存'}}</button>
+          </view>
+        </block>
+      </view>
+
+      <view class="detail-footer">
+        <text class="footer-title">其他操作</text>
+        <view class="footer-actions">
+          <view class="btn" data-type="buyer" bindtap="resendEmail">重发邮件</view>
+          <view class="btn btn-danger {{canRefund ? '' : 'btn-muted'}}" bindtap="openRefund">{{canRefund ? '发起退款' : refundReason}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 更多菜单 -->
+    <view wx:if="{{actionsVisible}}" class="mask" bindtap="toggleActions">
+      <view class="sheet" catchtap="noop">
+        <view class="sheet-item" bindtap="toggleArchive">{{order.archived ? '取消归档' : '归档订单'}}</view>
+        <view class="sheet-item" bindtap="openRelated">关联订单</view>
+        <view wx:if="{{risk.length}}" class="sheet-item" bindtap="openSameIp">同 IP 订单</view>
+        <view class="sheet-item" bindtap="openProfile">买家资料夹</view>
+        <view class="sheet-cancel" bindtap="toggleActions">取消</view>
+      </view>
+    </view>
+
+    <!-- 退款弹层 -->
+    <view wx:if="{{refundVisible}}" class="mask" bindtap="closeRefund">
+      <view class="modal" catchtap="noop">
+        <text class="modal-title">发起退款</text>
+        <text class="modal-sub">可退余额 {{summary.refundable}}，留空表示全额退款。</text>
+        <view class="field">
+          <text class="field-label">退款金额</text>
+          <input
+            class="input"
+            type="digit"
+            value="{{refundAmount}}"
+            placeholder="留空 = 全额"
+            bindinput="onRefundAmountInput"
+          />
+          <text class="field-hint" bindtap="fillFullAmount">点这里填入全额 {{summary.refundable}}</text>
+        </view>
+        <view class="field">
+          <text class="field-label">退款备注</text>
+          <input class="input" value="{{refundNote}}" placeholder="退款原因，可留空" bindinput="onRefundNoteInput" />
+        </view>
+        <view class="modal-actions">
+          <view class="btn" bindtap="closeRefund">取消</view>
+          <view class="btn btn-danger" bindtap="submitRefund">确认退款</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 同 IP -->
+    <view wx:if="{{sameIpVisible}}" class="mask" bindtap="closeSameIp">
+      <view class="modal" catchtap="noop">
+        <text class="modal-title">同 IP 的订单</text>
+        <text class="modal-sub">IP {{sameIp || '-'}}</text>
+        <scroll-view scroll-y class="modal-list">
+          <view wx:if="{{!sameIpRows.length}}" class="empty">这个 IP 没有其他订单</view>
+          <view
+            wx:for="{{sameIpRows}}"
+            wx:key="id"
+            class="rel-row"
+            data-id="{{item.id}}"
+            bindtap="goRelatedOrder"
+          >
+            <view class="rel-main">
+              <text class="rel-no num">{{item.no}}</text>
+              <text class="rel-buyer ellipsis">{{item.buyer}} · {{item.time}}</text>
+            </view>
+            <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+            <text class="rel-amount num">{{item.amount}}</text>
+          </view>
+        </scroll-view>
+        <view class="modal-actions">
+          <view class="btn" bindtap="closeSameIp">关闭</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 关联订单 -->
+    <view wx:if="{{relatedVisible}}" class="mask" bindtap="closeRelated">
+      <view class="modal modal-tall" catchtap="noop">
+        <text class="modal-title">关联订单</text>
+        <text class="modal-sub">点一行即可关联或取消关联</text>
+        <view class="search" style="margin: 0 0 16rpx;">
+          <input
+            class="search-input"
+            value="{{relatedSearch}}"
+            placeholder="搜索订单号 / 买家 / 商品"
+            placeholder-class="search-ph"
+            confirm-type="search"
+            bindinput="onRelatedSearch"
+            bindconfirm="submitRelatedSearch"
+          />
+          <view class="btn btn-sm" bindtap="submitRelatedSearch">搜索</view>
+        </view>
+        <scroll-view scroll-y class="modal-list">
+          <view wx:if="{{relatedLoading}}" class="empty">加载中…</view>
+          <view wx:elif="{{!relatedRows.length}}" class="empty">没有可关联的订单</view>
+          <view
+            wx:for="{{relatedRows}}"
+            wx:key="id"
+            class="rel-row"
+            data-id="{{item.id}}"
+            bindtap="toggleRelated"
+          >
+            <view class="rel-check {{item.linked ? 'on' : ''}}"></view>
+            <view class="rel-main">
+              <text class="rel-no num">{{item.no}}</text>
+              <text class="rel-buyer ellipsis">{{item.buyer}} · {{item.time}}</text>
+            </view>
+            <text class="rel-amount num">{{item.amount}}</text>
+          </view>
+        </scroll-view>
+        <view class="modal-actions">
+          <view class="btn" bindtap="closeRelated">完成</view>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

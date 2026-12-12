@@ -1,0 +1,163 @@
+<view class="page">
+  <nav-bar
+    title="{{mode === 'list' ? (list.title || '选品单') : (submission.no || '提交详情')}}"
+    back="{{true}}"
+  />
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 240rpx; margin-bottom: 20rpx;"></view>
+    <view class="skeleton" style="height: 320rpx;"></view>
+  </view>
+
+  <view wx:elif="{{error}}" class="body">
+    <view class="card confirm-card"><text class="error-title">{{error}}</text></view>
+  </view>
+
+  <!-- 选品单详情 -->
+  <block wx:elif="{{mode === 'list'}}">
+    <view class="body">
+      <view class="card card-pad">
+        <view class="l1">
+          <text class="title ellipsis">{{list.title}}</text>
+          <text class="badge badge-{{list.status}}">{{list.status === 'published' ? '已发布' : '草稿'}}</text>
+        </view>
+        <text wx:if="{{list.intro}}" class="sub" style="display: block; margin-top: 8rpx;">{{list.intro}}</text>
+        <view class="meta">
+          <text class="meta-item num">{{list.item_count || 0}} 个商品</text>
+          <text class="meta-item num">{{submissions.length}} 份提交</text>
+        </view>
+        <view class="btn btn-sm" style="margin-top: 20rpx; align-self: flex-start;" bindtap="copyLink">复制客户链接</view>
+      </view>
+
+      <view class="filters">
+        <view class="chip {{subFilter === 'pending' ? 'on' : ''}}" data-key="pending" bindtap="switchSubFilter">待确认</view>
+        <view class="chip {{subFilter === 'confirmed' ? 'on' : ''}}" data-key="confirmed" bindtap="switchSubFilter">已确认</view>
+        <view class="chip {{subFilter === 'all' ? 'on' : ''}}" data-key="all" bindtap="switchSubFilter">全部</view>
+      </view>
+
+      <view wx:if="{{!filteredSubs.length}}" class="empty">这个状态下没有提交</view>
+
+      <view wx:if="{{filteredSubs.length}}" class="card">
+        <view
+          wx:for="{{filteredSubs}}"
+          wx:key="id"
+          class="sub"
+          data-id="{{item.id}}"
+          bindtap="goSubmission"
+          hover-class="row-hover"
+        >
+          <view class="sub-l1">
+            <text class="sub-no num">{{item.no}}</text>
+            <text class="badge {{item.badgeClass}}">{{item.statusText}}</text>
+            <text class="sub-amount num">{{item.totalAmount}}</text>
+          </view>
+          <text class="sub-list">选品单：{{item.listTitle}}</text>
+          <text class="sub-contact ellipsis">{{item.contact}}</text>
+          <view class="sub-l3">
+            <text class="meta-item num">{{item.itemKinds}} 种 · {{item.totalQty}} 件</text>
+            <text wx:if="{{item.revisions}}" class="meta-item">改过 {{item.revisions}} 次</text>
+            <text class="sub-time">{{item.time}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+
+  <!-- 提交详情 -->
+  <block wx:else>
+    <view class="body">
+      <view class="card card-pad">
+        <view class="l1">
+          <text class="title num">{{submission.no}}</text>
+          <text class="badge {{submission.badgeClass}}">{{submission.statusText}}</text>
+        </view>
+        <view class="linked-list" bindtap="goLinkedList" hover-class="row-hover">
+          <view class="linked-list-main">
+            <text class="linked-list-label">关联选品单</text>
+            <text class="linked-list-title">{{submission.listTitle}}</text>
+          </view>
+          <text class="linked-list-arrow">›</text>
+        </view>
+        <text class="sub" style="display: block; margin-top: 8rpx;">{{submission.contact}} · {{submission.time}}</text>
+        <view class="amount-row">
+          <view class="amount-cell">
+            <text class="amount-label">合计</text>
+            <text class="amount-value num">{{submission.totalAmount}}</text>
+          </view>
+          <view class="amount-cell">
+            <text class="amount-label">件数</text>
+            <text class="amount-value num">{{submission.totalQty}}</text>
+          </view>
+          <view class="amount-cell">
+            <text class="amount-label">修改</text>
+            <text class="amount-value num">{{submission.revisions}} 次</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section-head"><text class="h2">商品明细</text></view>
+      <view class="card">
+        <view wx:for="{{lines}}" wx:key="itemId" class="line">
+          <image
+            wx:if="{{item.image}}"
+            class="line-img"
+            src="{{item.image}}"
+            mode="aspectFill"
+            data-src="{{item.image}}"
+            bindtap="previewImage"
+          />
+          <view wx:else class="line-img line-img-empty"></view>
+          <view class="line-main">
+            <text class="line-name ellipsis">{{item.name}}</text>
+            <text class="line-meta">{{item.category}} · {{item.price}} × {{item.qty}}</text>
+            <text wx:if="{{item.note}}" class="line-note">备注：{{item.note}}</text>
+            <text class="line-edit" data-id="{{item.itemId}}" bindtap="openLine">编辑备注 / 缺货</text>
+            <view class="line-tags">
+              <text wx:if="{{item.soldout}}" class="line-tag warn">缺货 {{item.soldoutQty}}</text>
+              <text wx:if="{{item.purchased}}" class="line-tag ok">已进货</text>
+            </view>
+          </view>
+          <view
+            class="check {{item.purchased ? 'on' : ''}}"
+            data-id="{{item.itemId}}"
+            bindtap="togglePurchased"
+          ></view>
+        </view>
+      </view>
+
+      <view class="section-head"><text class="h2">内部备注</text></view>
+      <view class="card card-pad">
+        <textarea
+          class="textarea"
+          value="{{noteDraft}}"
+          placeholder="仅后台可见"
+          placeholder-class="ph"
+          bindinput="onNoteInput"
+        />
+        <view class="btn btn-primary" style="margin-top: 20rpx;" bindtap="saveNote">
+          {{savingNote ? '保存中…' : '保存备注'}}
+        </view>
+      </view>
+
+      <view style="height: 140rpx;"></view>
+    </view>
+
+    <view class="action-bar">
+      <view class="btn" bindtap="copyCustomerLink">客户链接</view>
+      <view class="btn btn-primary" bindtap="toggleStatus">
+        {{submission.status === 'confirmed' ? '改回待确认' : '标记已确认'}}
+      </view>
+    </view>
+  </block>
+  <view wx:if="{{editLine}}" class="line-mask" catchtap="closeLine" catchtouchmove="noop">
+    <view class="line-sheet" catchtap="noop">
+      <text class="h2">{{editLine.name}}</text>
+      <view class="field"><text class="field-label">本次提交备注</text><textarea class="textarea" value="{{editLine.note}}" maxlength="-1" data-key="note" bindinput="onLineField" /></view>
+      <view class="field"><text class="field-label">缺货数量（共 {{editLine.qty}} 件）</text><input class="input" type="number" value="{{editLine.soldoutQty}}" data-key="soldoutQty" bindinput="onLineField" /></view>
+      <view class="line-switch"><text>已进货</text><switch checked="{{editLine.purchased}}" data-key="purchased" bindchange="onLineField" /></view>
+      <view class="line-switch"><text>同步缺货状态到原选品项</text><switch checked="{{editLine.syncItem}}" data-key="syncItem" bindchange="onLineField" /></view>
+      <view class="line-buttons"><button class="btn" disabled="{{lineBusy}}" bindtap="closeLine">取消</button><button class="btn btn-primary" disabled="{{lineBusy}}" bindtap="saveLine">保存明细</button></view>
+    </view>
+  </view>
+</view>

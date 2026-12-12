@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="head">
+    <text class="kicker">共 {{total}} 个资料夹</text>
+    <text class="head-title">资料</text>
+  </view>
+
+  <view class="search-wrap">
+    <view class="search">
+      <input
+        class="search-input"
+        value="{{searchInput}}"
+        placeholder="搜索资料夹名称"
+        placeholder-class="ph"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="submitSearch"
+      />
+    </view>
+  </view>
+
+  <view wx:if="{{loading}}" class="body">
+    <view class="skeleton" style="height: 150rpx; margin-bottom: 16rpx;"></view>
+    <view class="skeleton" style="height: 150rpx;"></view>
+  </view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view wx:if="{{!rows.length}}" class="empty">没有匹配的资料夹</view>
+    <view wx:if="{{rows.length}}" class="list">
+      <view wx:for="{{rows}}" wx:key="id" class="row" data-id="{{item.id}}" bindtap="goDetail" hover-class="row-hover">
+        <view class="row-main">
+          <text class="row-title">{{item.title}}</text>
+          <text wx:if="{{item.intro}}" class="row-desc ellipsis">{{item.intro}}</text>
+          <view class="row-meta">
+            <text class="num">{{item.orderCount}} 笔订单</text>
+            <text class="num">{{item.fileCount}} 个文件</text>
+            <text>{{item.updated}}</text>
+          </view>
+        </view>
+        <view class="arrow"></view>
+      </view>
+    </view>
+    <view class="safe-bottom"></view>
+  </block>
+</view>

@@ -1,0 +1,67 @@
+<view class="page">
+  <nav-bar title="{{isNew ? '新建浮窗' : '编辑浮窗'}}" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 300rpx;"></view></view>
+
+  <block wx:else>
+    <view class="body">
+      <view class="card card-pad">
+        <view class="field">
+          <text class="field-label">名称</text>
+          <input class="input" value="{{form.name}}" data-key="name" bindinput="onField" placeholder="比如：WhatsApp 客服" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">文案</text>
+          <input class="input" value="{{form.text}}" data-key="text" bindinput="onField" placeholder="显示在浮窗旁的文字" placeholder-class="ph" />
+        </view>
+        <view class="field">
+          <text class="field-label">图标</text>
+          <view class="image-row">
+            <image wx:if="{{form.image}}" class="image-preview" src="{{form.image}}" mode="aspectFill" />
+            <view wx:else class="image-preview image-empty"></view>
+            <view class="btn btn-sm" bindtap="chooseImage">上传图片</view>
+          </view>
+        </view>
+        <view class="field">
+          <text class="field-label">跳转链接</text>
+          <input class="input" value="{{form.link}}" data-key="link" bindinput="onField" placeholder="https:// 或 / 开头的站内路径" placeholder-class="ph" />
+        </view>
+        <view class="field row-between">
+          <text class="field-label" style="margin-bottom: 0;">新窗口打开</text>
+          <switch checked="{{form.target === '_blank'}}" color="#a62660" bindchange="toggleTarget" />
+        </view>
+        <view class="field">
+          <text class="field-label">位置</text>
+          <picker range="{{positions}}" range-key="label" bindchange="onPosition">
+            <view class="picker-box">
+              <text>{{form.position === 'right-bottom' ? '右下角' : form.position === 'left-bottom' ? '左下角' : form.position === 'right-middle' ? '右侧居中' : form.position === 'left-middle' ? '左侧居中' : form.position}}</text>
+              <text class="placeholder">›</text>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">形状</text>
+          <picker range="{{shapes}}" range-key="label" bindchange="onShape">
+            <view class="picker-box">
+              <text>{{form.shape === 'rounded' ? '圆角' : form.shape === 'circle' ? '圆形' : form.shape === 'square' ? '方形' : form.shape === 'pill' ? '胶囊' : form.shape}}</text>
+              <text class="placeholder">›</text>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">高度（px）</text>
+          <input class="input" type="number" value="{{form.height}}" data-key="height" bindinput="onField" />
+        </view>
+        <view class="field row-between">
+          <text class="field-label" style="margin-bottom: 0;">启用</text>
+          <switch checked="{{form.enabled}}" color="#a62660" bindchange="toggleEnabled" />
+        </view>
+      </view>
+      <view style="height: 160rpx;"></view>
+    </view>
+
+    <view class="action-bar">
+      <view class="btn btn-primary" bindtap="save">{{saving ? '保存中…' : '保存'}}</view>
+    </view>
+  </block>
+</view>

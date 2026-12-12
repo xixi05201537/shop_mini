@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>账单凭证 · 原型</title>
+<style>
+/* =========================================================
+   令牌完全取自 miniprogram/app.wxss（暖纸墨粉），未新增颜色。
+   尺寸按 375×812 设计；1px 在此文档里就是手机上的 2rpx。
+   ========================================================= */
+:root{
+  --bg:#fffaf8; --bg-sunk:#f7eef1;
+  --surface:#ffffff; --surface-2:#fdf3f6;
+  --ink:#2a1620; --ink-2:#5b414d; --muted:#8b7580; --faint:#b7a4ae;
+  --line:#f0dde3; --line-strong:#e6cdd7;
+  --accent:#a62660; --accent-ink:#8a1f50; --accent-soft:#fbeaf1;
+  --accent-grad:linear-gradient(150deg,#a62660,#8a1f50 60%,#7a1a47);
+  --ok-bg:#e6f6ee; --ok-ink:#12643a;
+  --bad-bg:#fde7ea; --bad-ink:#a02230;
+  --r-block:14px; --r-row:10px; --r-pill:999px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:#f2e9ec; color:var(--ink);
+  font:400 14px/1.5 -apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  padding:26px 20px 44px;
+}
+.num{font-family:"DIN Alternate","SF Pro Display",-apple-system,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+.stage{display:flex;gap:26px;align-items:flex-start;justify-content:center;flex-wrap:wrap;max-width:1500px;margin:0 auto}
+.frame{width:375px;flex:none}
+.cap{font-size:11px;font-weight:800;color:#7d6873;letter-spacing:.04em;margin:0 0 7px 3px}
+.phone{
+  width:375px;height:720px;border-radius:30px;background:#1a1016;padding:7px;
+  box-shadow:0 26px 50px -24px rgba(42,22,32,.45);
+}
+.screen{
+  width:100%;height:100%;border-radius:24px;overflow:hidden;background:var(--bg);
+  display:flex;flex-direction:column;position:relative;
+}
+
+/* ---------- 导航 ---------- */
+.nav{flex:none;height:44px;display:flex;align-items:center;padding:0 12px;position:relative;border-bottom:1px solid transparent}
+.nav-back{width:26px;height:26px;position:relative;border:0;background:none;padding:0}
+.nav-back::before{content:"";position:absolute;left:8px;top:8px;width:9px;height:9px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);border-radius:1px}
+.nav-title{position:absolute;left:0;right:0;text-align:center;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.nav-sub{position:absolute;left:0;right:0;top:29px;text-align:center;font-size:10px;color:var(--muted);font-weight:600}
+
+/* ---------- 编辑页底栏（含新增的凭证入口） ---------- */
+.actionbar{
+  flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px 10px;
+  background:var(--bg);border-top:1px solid var(--line);
+}
+.btn-save{
+  flex:1;height:44px;border:0;border-radius:12px;background:var(--accent-grad);color:#fff;
+  font:800 15px/1 inherit;letter-spacing:.02em;
+}
+/* 凭证入口：与删除同尺寸的圆钮，避免抢保存按钮的宽度 */
+.btn-icon{
+  flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);
+  background:var(--surface);display:flex;align-items:center;justify-content:center;position:relative;
+}
+.btn-icon.folder{color:var(--accent-ink)}
+.btn-icon.trash{color:#c98fa4}
+/* 凭证数量角标：有内容才显示 */
+.badge-count{
+  position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 4px;
+  border-radius:var(--r-pill);background:var(--accent);color:#fff;
+  font:800 9.5px/16px inherit;text-align:center;border:1.5px solid var(--bg);
+}
+.ico{width:19px;height:19px;display:block}
+.ico path,.ico rect,.ico line,.ico circle{stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 账单内容（简化的编辑页，仅为衬托入口） ---------- */
+.sum{flex:none;margin:0 12px 10px;border-radius:var(--r-block);padding:12px 14px;background:var(--accent-grad);color:#fff;box-shadow:0 14px 26px -18px rgba(138,31,80,.85)}
+.sum-top{display:flex;align-items:center;gap:9px}
+.sum-label{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.68);letter-spacing:.04em}
+.sum-value{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.sum-right{margin-left:auto;padding:3px 8px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);font-size:10px;font-weight:800}
+.sum-meta{display:flex;gap:10px;margin-top:7px;font-size:10.5px;color:rgba(255,255,255,.7)}
+.sum-meta b{color:#fff;font-weight:800}
+
+.scroll{flex:1;overflow:hidden;padding:0 12px}
+.blk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-block);margin-bottom:10px;overflow:hidden}
+.blk-head{display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px}
+.blk-title{font-size:12px;font-weight:800;color:var(--ink-2)}
+.blk-tag{padding:1px 6px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent-ink);font-size:10px;font-weight:800}
+.blk-act{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--accent)}
+.row{display:flex;align-items:center;gap:10px;padding:0 14px;min-height:40px;font-size:12.5px}
+.row+.row{border-top:1px solid var(--line)}
+.row-label{flex:none;color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap}
+.row-val{margin-left:auto;font-weight:700;font-size:13px}
+
+/* =========================================================
+   凭证页
+   ========================================================= */
+.cred-head{flex:none;padding:4px 12px 10px}
+.cred-title{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.cred-sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+/* 账单归属条：一眼知道这批凭证挂在哪张账单上 */
+.cred-owner{
+  display:flex;align-items:center;gap:8px;margin-top:9px;padding:8px 11px;
+  border-radius:var(--row,10px);background:var(--surface);border:1px solid var(--line);
+}
+.cred-owner .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
+.cred-owner .nm{font-size:12px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cred-owner .am{margin-left:auto;font-size:11px;color:var(--muted);font-weight:700;flex:none}
+
+/* 分类条：横向滚动，紧凑 */
+.cats{flex:none;display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat{
+  flex:none;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;
+  border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--surface);
+  font-size:12px;font-weight:700;color:var(--ink-2);
+}
+.cat.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cat .n{font-size:10px;font-weight:800;opacity:.6}
+.cat.on .n{opacity:.8}
+.cat.add{border-style:dashed;color:var(--accent);background:transparent}
+
+/* 内容区：图片网格 + 大图浮层的定位容器 */
+.content{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+
+/* 图片网格：三列紧凑 */
+.grid{
+  flex:1;overflow-y:auto;padding:0 12px 12px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start;
+}
+.grid::-webkit-scrollbar{display:none}
+.cell{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
+.cell img{width:100%;height:100%;object-fit:cover;display:block}
+/* 上传中遮罩 */
+.cell.uploading::after{
+  content:"";position:absolute;inset:0;background:rgba(42,22,32,.42);
+  backdrop-filter:blur(1px);animation:shimmer 1.4s ease infinite;
+}
+@keyframes shimmer{0%,100%{opacity:.55}50%{opacity:.8}}
+.cell-uploading-text{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:10px;font-weight:800;z-index:2;
+}
+/* 上传按钮格 */
+.cell.add{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:1px dashed #e8b8ca;background:var(--accent-soft);color:var(--accent);
+  font-size:10.5px;font-weight:800;
+}
+.cell.add .plus{font-size:20px;line-height:1;font-weight:400}
+/* 已上传数量提示 */
+.grid-note{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:6px 2px 2px;font-size:10.5px;color:var(--faint);font-weight:700;
+}
+
+/* 空态 */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 32px;text-align:center;gap:9px}
+.empty-ico{width:54px;height:54px;border-radius:16px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.empty-t{font-size:14px;font-weight:800}
+.empty-d{font-size:11.5px;color:var(--muted);line-height:1.6}
+
+/* 底部操作：上传主按钮 */
+.cred-bar{
+  flex:none;display:flex;gap:8px;padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--bg);
+}
+.cred-bar .btn-save{flex:1}
+.cred-bar .btn-ghost{
+  flex:none;height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line-strong);
+  background:var(--surface);color:var(--accent-ink);font:800 13px/1 inherit;
+}
+
+/* ---------- 大图浮层：只盖住图片区，上文分类仍可见 ---------- */
+.lightbox{
+  position:absolute;left:0;right:0;top:0;bottom:0;z-index:30;
+  background:rgba(20,12,16,.94);display:flex;flex-direction:column;
+}
+.lb-top{flex:none;display:flex;align-items:center;padding:10px 12px 8px;color:#fff;font-size:12px;font-weight:700}
+.lb-top .sp{margin-left:auto;display:flex;gap:14px;font-size:11.5px}
+.lb-body{flex:1;display:flex;align-items:center;justify-content:center;padding:0 12px;min-height:0}
+.lb-body img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.lb-foot{flex:none;display:flex;justify-content:space-between;padding:12px 20px 16px;color:rgba(255,255,255,.82);font-size:11.5px;font-weight:700}
+
+/* 新建分类的小弹层 */
+.sheet-mask{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(42,22,32,.28);z-index:15}
+.newcat{
+  position:absolute;left:12px;right:12px;bottom:12px;z-index:20;background:var(--surface);
+  border-radius:14px;padding:14px;box-shadow:0 -12px 40px -18px rgba(42,22,32,.4);border:1px solid var(--line);
+}
+.newcat h4{margin:0 0 10px;font-size:13.5px;font-weight:800}
+.newcat input{
+  width:100%;height:40px;border:1px solid var(--line-strong);border-radius:10px;padding:0 12px;
+  font:700 13px/1 inherit;color:var(--ink);outline:none;background:#fff;
+}
+.newcat input::placeholder{color:var(--faint);font-weight:500}
+.newcat .acts{display:flex;gap:8px;margin-top:10px}
+.newcat .acts .btn-save{height:40px;font-size:13.5px;border-radius:10px}
+.newcat .acts .btn-ghost{height:40px;flex:none;padding:0 16px;border-radius:10px;border:1px solid var(--line-strong);background:#fff;color:var(--ink-2);font:800 13px/1 inherit}
+
+/* ---------- 右侧说明 ---------- */
+.notes{width:340px;flex:none;padding-top:4px}
+.notes h1{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin:0 0 6px;font-weight:800}
+.notes .lead{font-size:12.5px;line-height:1.75;color:#6b5560;margin:0 0 16px}
+.notes h2{font-size:11px;font-weight:800;color:var(--accent-ink);letter-spacing:.06em;margin:20px 0 8px}
+.note{display:flex;gap:9px;padding:9px 0;border-top:1px solid #e7d9de}
+.note-idx{flex:none;width:18px;height:18px;border-radius:5px;background:var(--accent-soft);color:var(--accent-ink);font:800 10px/18px inherit;text-align:center;margin-top:1px}
+.note-b h3{font-size:12.5px;margin:0 0 2px;font-weight:800}
+.note-b p{margin:0;font-size:11.5px;line-height:1.65;color:#6b5560}
+.note-b code{font:600 10.5px/1 ui-monospace,Menlo,monospace;background:#f6e9ee;color:var(--accent-ink);padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ① 编辑页：新增的凭证入口 -->
+  <div class="frame">
+    <p class="cap">① 编辑账单 · 新增凭证入口</p>
+    <div class="phone"><div class="screen">
+      <div class="nav">
+        <button class="nav-back"></button>
+        <span class="nav-title">编辑账单</span>
+      </div>
+      <div class="sum">
+        <div class="sum-top">
+          <span class="sum-label">净利润</span>
+          <span class="sum-value num">−$13.62</span>
+          <span class="sum-right num">−104.9%</span>
+        </div>
+        <div class="sum-meta"><span>收入 <b class="num">$12.99</b></span><span>成本 <b class="num">$26.61</b></span><span>每单 <b class="num">−$4.54</b></span></div>
+      </div>
+      <div class="scroll">
+        <div class="blk">
+          <div class="blk-head"><span class="blk-title">收入</span><span class="blk-tag">3 笔订单</span></div>
+          <div class="row"><span class="row-label">订单实收</span><span class="row-val num">$2.99</span></div>
+          <div class="row"><span class="row-label">其他收入</span><span class="row-val num">10.00</span></div>
+        </div>
+        <div class="blk">
+          <div class="blk-head"><span class="blk-title">成本</span><span class="blk-tag">2</span></div>
+          <div class="row"><span class="row-label">运费</span><span class="row-val num">158 CNY</span></div>
+          <div class="row"><span class="row-label">礼物费</span><span class="row-val num">20 CNY</span></div>
+        </div>
+      </div>
+      <div class="actionbar">
+        <button class="btn-save">保存账单</button>
+        <button class="btn-icon folder" aria-label="账单凭证">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l1.6 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span class="badge-count num">7</span>
+        </button>
+        <button class="btn-icon trash" aria-label="删除账单">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/></svg>
+        </button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ② 凭证页：有分类有图片 -->
+  <div class="frame">
+    <p class="cap">② 账单凭证 · 分类与图片</p>
+    <div class="phone"><div class="screen">
+      <div class="nav">
+        <button class="nav-back"></button>
+        <span class="nav-title">账单凭证</span>
+      </div>
+      <div class="cred-head">
+        <div class="cred-title">凭证</div>
+        <div class="cred-sub">收据、转账截图、打包照片都放这里</div>
+        <div class="cred-owner">
+          <span class="dot"></span>
+          <span class="nm">12 月上半月 · 樱花立牌</span>
+          <span class="am num">7 张</span>
+        </div>
+      </div>
+      <div class="cats">
+        <div class="cat on">运费 <span class="n num">4</span></div>
+        <div class="cat">采购 <span class="n num">2</span></div>
+        <div class="cat">打包 <span class="n num">1</span></div>
+        <div class="cat add">＋ 新建分类</div>
+      </div>
+      <div class="grid">
+        <div class="cell"><img src="https://picsum.photos/seed/receipt-a/240/240" alt=""></div>
+        <div class="cell"><img src="https://picsum.photos/seed/receipt-b/240/240" alt=""></div>
+        <div class="cell"><img src="https://picsum.photos/seed/receipt-c/240/240" alt=""></div>
+        <div class="cell"><img src="https://picsum.photos/seed/receipt-d/240/240" alt=""></div>
+        <div class="cell uploading"><span class="cell-uploading-text">上传中</span></div>
+        <div class="cell add"><span class="plus">＋</span>上传</div>
+        <div class="grid-note"><span>共 7 张</span><span>点图可放大</span></div>
+      </div>
+      <div class="cred-bar">
+        <button class="btn-save">上传到此分类</button>
+        <button class="btn-ghost">从资源库选</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ③ 空态 -->
+  <div class="frame">
+    <p class="cap">③ 还没有凭证</p>
+    <div class="phone"><div class="screen">
+      <div class="nav">
+        <button class="nav-back"></button>
+        <span class="nav-title">账单凭证</span>
+      </div>
+      <div class="cred-head">
+        <div class="cred-title">凭证</div>
+        <div class="cred-sub">收据、转账截图、打包照片都放这里</div>
+        <div class="cred-owner">
+          <span class="dot"></span>
+          <span class="nm">12 月上半月 · 樱花立牌</span>
+          <span class="am num">0 张</span>
+        </div>
+      </div>
+      <div class="cats">
+        <div class="cat on">全部 <span class="n num">0</span></div>
+        <div class="cat add">＋ 新建分类</div>
+      </div>
+      <div class="empty">
+        <div class="empty-ico">
+          <svg class="ico" style="width:26px;height:26px" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l1.6 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </div>
+        <div class="empty-t">这个账单还没有凭证</div>
+        <div class="empty-d">先建一个分类（比如「运费」「采购」），再把收据照片传进去。</div>
+      </div>
+      <div class="cred-bar">
+        <button class="btn-save">上传凭证</button>
+        <button class="btn-ghost">新建分类</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ④ 大图 + 新建分类 -->
+  <div class="frame">
+    <p class="cap">④ 点图看大图</p>
+    <div class="phone"><div class="screen">
+      <div class="nav">
+        <button class="nav-back"></button>
+        <span class="nav-title">账单凭证</span>
+      </div>
+      <div class="cred-head">
+        <div class="cred-title">凭证</div>
+        <div class="cred-owner">
+          <span class="dot"></span>
+          <span class="nm">12 月上半月 · 樱花立牌</span>
+          <span class="am num">7 张</span>
+        </div>
+      </div>
+      <div class="cats">
+        <div class="cat on">运费 <span class="n num">4</span></div>
+        <div class="cat">采购 <span class="n num">2</span></div>
+        <div class="cat add">＋ 新建分类</div>
+      </div>
+
+      <div class="content">
+        <div class="lightbox" style="position:absolute;inset:0">
+          <div class="lb-top">运费 · 2 / 4<span class="sp"><span>编辑</span><span style="color:#f0a6b8">删除</span></span></div>
+          <div class="lb-body"><img src="https://picsum.photos/seed/receipt-b/600/600" alt=""></div>
+          <div class="lb-foot"><span>← 上一张</span><span>下一张 →</span></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ⑤ 新建分类 -->
+  <div class="frame">
+    <p class="cap">⑤ 新建分类 · 底部小弹层</p>
+    <div class="phone"><div class="screen">
+      <div class="nav">
+        <button class="nav-back"></button>
+        <span class="nav-title">账单凭证</span>
+      </div>
+      <div class="cred-head">
+        <div class="cred-title">凭证</div>
+        <div class="cred-owner">
+          <span class="dot"></span>
+          <span class="nm">12 月上半月 · 樱花立牌</span>
+          <span class="am num">7 张</span>
+        </div>
+      </div>
+      <div class="cats">
+        <div class="cat on">运费 <span class="n num">4</span></div>
+        <div class="cat">采购 <span class="n num">2</span></div>
+        <div class="cat add" style="background:var(--accent-soft)">＋ 新建分类</div>
+      </div>
+
+      <div class="content">
+        <div class="grid">
+          <div class="cell"><img src="https://picsum.photos/seed/receipt-a/240/240" alt=""></div>
+          <div class="cell"><img src="https://picsum.photos/seed/receipt-b/240/240" alt=""></div>
+          <div class="cell"><img src="https://picsum.photos/seed/receipt-c/240/240" alt=""></div>
+          <div class="cell"><img src="https://picsum.photos/seed/receipt-d/240/240" alt=""></div>
+          <div class="cell add"><span class="plus">＋</span>上传</div>
+        </div>
+
+        <!-- 底部弹层 + 遮罩 -->
+        <div class="sheet-mask"></div>
+        <div class="newcat">
+          <h4>新建分类</h4>
+          <input placeholder="例如：运费、采购、打包" value="">
+          <div class="acts">
+            <button class="btn-save">确定</button>
+            <button class="btn-ghost">取消</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cred-bar">
+        <button class="btn-save">上传到此分类</button>
+        <button class="btn-ghost">从资源库选</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- 说明 -->
+  <aside class="notes">
+    <h1>账单凭证</h1>
+    <p class="lead">给每张账单挂一堆收据照片。分类是你自己起的名字，一个分类里能一直往里传。放在独立页面，不挤在编辑页里。</p>
+
+    <h2>怎么进</h2>
+    <div class="note">
+      <span class="note-idx">1</span>
+      <div class="note-b">
+        <h3>编辑页底栏多了个文件夹</h3>
+        <p>在「保存账单」左边、删除按钮旁边，同样大小的小圆钮。右上角的小数字是这张账单已有的凭证总数，0 张时不显示。</p>
+      </div>
+    </div>
+
+    <h2>凭证页怎么排</h2>
+    <div class="note">
+      <span class="note-idx">2</span>
+      <div class="note-b">
+        <h3>顶部先交代归属</h3>
+        <p>一条归属条写清「这些凭证挂在哪张账单上 + 一共几张」，避免从别处跳进来忘了自己在看谁。下面一行分类可以横向滑。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-idx">3</span>
+      <div class="note-b">
+        <h3>图片三列紧凑排</h3>
+        <p>缩略图直接铺满，间距 5px，一屏能看到 9 张。上传中的格子有半透明遮罩和「上传中」字样，不会让人以为没反应。上传格永远跟在最后。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-idx">4</span>
+      <div class="note-b">
+        <h3>点图看大图</h3>
+        <p>全屏黑底，顶部显示「分类 · 第几张 / 共几张」，右上角直接给编辑和删除，不用先退出再找。</p>
+      </div>
+    </div>
+
+    <h2>分类</h2>
+    <div class="note">
+      <span class="note-idx">5</span>
+      <div class="note-b">
+        <h3>名字你自己起</h3>
+        <p>点「＋ 新建分类」在底部弹一个小输入框。每个分类后面跟一个数量，点谁就看谁的图。分类本身也能长按改名或删掉（列表里实现）。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-idx">6</span>
+      <div class="note-b">
+        <h3>上传复用现有能力</h3>
+        <p>底部「上传到此分类」走的是项目已有的相册/拍照上传，「从资源库选」直接打开现成的媒体选择器。不新做一套上传。</p>
+      </div>
+    </div>
+
+    <h2>要你拍板的三件事</h2>
+    <div class="note">
+      <span class="note-idx">?</span>
+      <div class="note-b">
+        <h3>要不要「全部」这一栏</h3>
+        <p>原型里空态用了「全部」，有内容时没放。如果分类多，建议常驻一个「全部」在最左边，方便一次看全。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-idx">?</span>
+      <div class="note-b">
+        <h3>删除按钮放哪</h3>
+        <p>编辑页底栏现在会有三个按钮（保存 + 文件夹 + 删除）。如果你觉得挤，可以把删除收进账单的「⋯」里，底栏只留保存和文件夹。</p>
+      </div>
+    </div>
+    <div class="note">
+      <span class="note-idx">?</span>
+      <div class="note-b">
+        <h3>凭证要不要计入账单金额</h3>
+        <p>现在只做「存照片」，不动任何数字。如果你想让某个分类对应一笔成本，那是另一套逻辑，得单独设计。</p>
+      </div>
+    </div>
+  </aside>
+
+</div>
+</body>
+</html>

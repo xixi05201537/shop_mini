@@ -1,0 +1,121 @@
+<view class="page">
+  <nav-bar title="数据统计" subtitle="窗口内口径" back="{{true}}" />
+
+  <view class="ranges">
+    <view
+      wx:for="{{ranges}}"
+      wx:key="days"
+      class="range {{days === item.days ? 'on' : ''}}"
+      data-days="{{item.days}}"
+      bindtap="switchRange"
+    >{{item.label}}</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 400rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view class="body">
+      <!-- 提醒口径，避免和「累计销售额」混淆 -->
+      <text class="notice">下面所有数字都只统计所选窗口内，和工作台的累计销售额不是同一个口径。</text>
+
+      <view class="card card-pad kpi-grid">
+        <view class="kpi">
+          <text class="kpi-label">窗口内销售额</text>
+          <text class="kpi-value num">{{overview.revenue}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">订单量</text>
+          <text class="kpi-value num">{{overview.orders}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">客单价</text>
+          <text class="kpi-value num">{{overview.avg}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">支付转化</text>
+          <text class="kpi-value num">{{overview.conversion}}</text>
+        </view>
+      </view>
+
+      <view class="card card-pad kpi-grid" style="margin-top: 18rpx;">
+        <view class="kpi">
+          <text class="kpi-label">总浏览 PV</text>
+          <text class="kpi-value num">{{pv.total}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">独立访客 UV</text>
+          <text class="kpi-value num">{{pv.uv}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">今日 PV</text>
+          <text class="kpi-value num">{{pv.todayPv}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">今日 UV</text>
+          <text class="kpi-value num">{{pv.todayUv}}</text>
+        </view>
+      </view>
+
+      <view class="section-head"><text class="h2">销售趋势</text></view>
+      <view class="card card-pad">
+        <view wx:if="{{!salesBars.length}}" class="empty" style="padding: 40rpx 0;">这个窗口内没有销售</view>
+        <view wx:else class="bars">
+          <view wx:for="{{salesBars}}" wx:key="date" class="bar-col">
+            <view class="bar" style="height: {{item.height}}%"></view>
+            <text class="bar-x">{{item.short}}</text>
+          </view>
+        </view>
+        <view wx:if="{{salesBars.length}}" class="bars-legend">柱高按窗口内最高一天的销售额归一</view>
+      </view>
+
+      <view class="section-head"><text class="h2">商品销量 TOP 5</text></view>
+      <view class="card">
+        <view wx:if="{{!topProducts.length}}" class="empty">没有数据</view>
+        <view wx:for="{{topProducts}}" wx:key="name" class="rank">
+          <text class="rank-no num">{{index + 1}}</text>
+          <view class="rank-main">
+            <text class="rank-name ellipsis">{{item.name}}</text>
+            <text class="rank-meta num">{{item.orders}} 单 · {{item.qty}} 件</text>
+          </view>
+          <text class="rank-amount num">{{item.amount}}</text>
+        </view>
+      </view>
+
+      <view class="section-head"><text class="h2">地域分布</text></view>
+      <view class="card">
+        <view wx:if="{{!countries.length}}" class="empty">还没有地理位置数据</view>
+        <view wx:for="{{countries}}" wx:key="name" class="rank">
+          <text class="rank-no num">{{index + 1}}</text>
+          <view class="rank-main">
+            <text class="rank-name">{{item.name}}</text>
+            <text class="rank-meta num">{{item.orders}} 单</text>
+          </view>
+          <text class="rank-amount num">{{item.amount}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{mailStats}}" class="section-head"><text class="h2">邮件送达</text></view>
+      <view wx:if="{{mailStats}}" class="card card-pad kpi-grid">
+        <view class="kpi">
+          <text class="kpi-label">买家邮件成功</text>
+          <text class="kpi-value num">{{mailStats.buyer_sent}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">买家邮件失败</text>
+          <text class="kpi-value num">{{mailStats.buyer_failed}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">管理员成功</text>
+          <text class="kpi-value num">{{mailStats.admin_sent}}</text>
+        </view>
+        <view class="kpi">
+          <text class="kpi-label">管理员失败</text>
+          <text class="kpi-value num">{{mailStats.admin_failed}}</text>
+        </view>
+      </view>
+
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+</view>

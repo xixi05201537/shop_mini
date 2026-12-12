@@ -1,0 +1,106 @@
+<view class="page">
+  <nav-bar title="首页配置" back="{{true}}" />
+
+  <view wx:if="{{loading}}" class="body"><view class="skeleton" style="height: 300rpx;"></view></view>
+  <view wx:elif="{{error}}" class="body"><view class="card error-card"><text class="error-title">{{error}}</text></view></view>
+
+  <block wx:else>
+    <view class="tabs">
+      <view class="tab {{tab === 'hero' ? 'on' : ''}}" data-tab="hero" bindtap="switchTab">首屏</view>
+      <view class="tab {{tab === 'gallery' ? 'on' : ''}}" data-tab="gallery" bindtap="switchTab">作品集</view>
+      <view class="tab {{tab === 'cta' ? 'on' : ''}}" data-tab="cta" bindtap="switchTab">引导</view>
+      <view class="tab {{tab === 'footer' ? 'on' : ''}}" data-tab="footer" bindtap="switchTab">页脚</view>
+    </view>
+
+    <view class="body">
+      <view wx:if="{{tab === 'hero'}}" class="card card-pad">
+        <view class="field row-between">
+          <text class="field-label" style="margin-bottom: 0;">启用官网首页</text>
+          <switch checked="{{cfg.enabled}}" color="#a62660" bindchange="toggleEnabled" />
+        </view>
+        <view class="field">
+          <text class="field-label">标题</text>
+          <input class="input" value="{{cfg.hero_title}}" data-key="hero_title" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">副标题</text>
+          <textarea class="textarea" value="{{cfg.hero_subtitle}}" data-key="hero_subtitle" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">首屏图片</text>
+          <view class="image-row">
+            <image wx:if="{{cfg.hero_image}}" class="image-preview" src="{{cfg.hero_image}}" mode="aspectFill" />
+            <view wx:else class="image-preview image-empty"></view>
+            <view class="btn btn-sm" data-key="hero_image" bindtap="chooseImage">上传</view>
+          </view>
+        </view>
+        <view class="field">
+          <text class="field-label">按钮文案</text>
+          <input class="input" value="{{cfg.hero_button_text}}" data-key="hero_button_text" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">按钮链接</text>
+          <input class="input" value="{{cfg.hero_button_link}}" data-key="hero_button_link" bindinput="onField" />
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'gallery'}}" class="card card-pad">
+        <view class="field">
+          <text class="field-label">作品集标题</text>
+          <input class="input" value="{{cfg.gallery_title}}" data-key="gallery_title" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">作品集副标题</text>
+          <input class="input" value="{{cfg.gallery_subtitle}}" data-key="gallery_subtitle" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">作品图（最多 6 张）</text>
+          <view class="gallery">
+            <view wx:for="{{galleryImages}}" wx:key="key" class="gallery-cell" data-key="{{item.key}}" bindtap="chooseImage">
+              <image wx:if="{{item.url}}" class="gallery-img" src="{{item.url}}" mode="aspectFill" />
+              <view wx:else class="gallery-img gallery-empty">+</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'cta'}}" class="card card-pad">
+        <view class="field">
+          <text class="field-label">引导标题</text>
+          <input class="input" value="{{cfg.cta_title}}" data-key="cta_title" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">引导副标题</text>
+          <input class="input" value="{{cfg.cta_subtitle}}" data-key="cta_subtitle" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">按钮文案</text>
+          <input class="input" value="{{cfg.cta_button_text}}" data-key="cta_button_text" bindinput="onField" />
+        </view>
+        <view class="field">
+          <text class="field-label">按钮链接</text>
+          <input class="input" value="{{cfg.cta_button_link}}" data-key="cta_button_link" bindinput="onField" />
+        </view>
+      </view>
+
+      <view wx:else class="card card-pad">
+        <view class="field">
+          <text class="field-label">页脚文案</text>
+          <textarea class="textarea" value="{{cfg.footer_text}}" data-key="footer_text" bindinput="onField" />
+        </view>
+        <view wx:for="{{['nav_links', 'footer_links']}}" wx:for-item="linkKey" wx:key="*this" class="links-section">
+          <text class="h2">{{linkKey === 'nav_links' ? '全站导航栏链接' : '全站页脚链接'}}</text>
+          <view wx:for="{{cfg[linkKey]}}" wx:key="index" class="link-editor">
+            <input class="input" value="{{item.label}}" data-key="{{linkKey}}" data-index="{{index}}" data-field="label" bindinput="onLink" placeholder="链接文字" />
+            <input class="input" value="{{item.url}}" data-key="{{linkKey}}" data-index="{{index}}" data-field="url" bindinput="onLink" placeholder="#products、/blog 或 HTTPS 地址" />
+            <view class="link-actions"><text wx:if="{{index > 0}}" data-key="{{linkKey}}" data-index="{{index}}" bindtap="moveLink">上移</text><text data-key="{{linkKey}}" data-index="{{index}}" bindtap="removeLink">移除</text></view>
+          </view>
+          <view class="btn btn-sm" data-key="{{linkKey}}" bindtap="addLink">＋ 添加链接</view>
+        </view>
+      </view>
+
+      <view class="btn btn-primary" style="margin-top: 28rpx;" bindtap="save">{{saving ? '保存中…' : '保存'}}</view>
+      <view class="safe-bottom"></view>
+    </view>
+  </block>
+</view>

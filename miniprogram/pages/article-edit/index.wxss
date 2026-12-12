@@ -1,0 +1,9 @@
+.row-between { display: flex; align-items: center; justify-content: space-between; }
+.textarea-lg { min-height: 520rpx; }
+.status-row { display: flex; gap: 14rpx; }
+.status-chip {
+  padding: 14rpx 30rpx; border-radius: 999rpx; border: 1rpx solid #f0dde3;
+  background: #fff; font-size: 25rpx; font-weight: 600; color: #5b414d;
+}
+.status-chip.on { background: #a62660; border-color: #a62660; color: #fff; }
+.ph { color: #b7a4ae; }

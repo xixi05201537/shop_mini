@@ -1,0 +1,71 @@
+{
+  "pages": [
+    "pages/login/index",
+    "pages/home/index",
+    "pages/orders/index",
+    "pages/order-detail/index",
+    "pages/selection/index",
+    "pages/selection-detail/index",
+    "pages/more/index",
+    "pages/products/index",
+    "pages/product-edit/index",
+    "pages/payment-slips/index",
+    "pages/payment-slip-detail/index",
+    "pages/profiles/index",
+    "pages/profile-detail/index",
+    "pages/articles/index",
+    "pages/article-edit/index",
+    "pages/media/index",
+    "pages/notifications/index",
+    "pages/lottery/index",
+    "pages/lottery-detail/index",
+    "pages/floating-widgets/index",
+    "pages/floating-widget-edit/index",
+    "pages/home-config/index",
+    "pages/settings/index",
+    "pages/two-factor/index",
+    "pages/stats/index",
+    "pages/bills/index",
+    "pages/bill-edit/index",
+    "pages/bill-vouchers/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#fffaf8",
+    "enablePullDownRefresh": true
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8b7580",
+    "selectedColor": "#a62660",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "工作台"
+      },
+      {
+        "pagePath": "pages/orders/index",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/selection/index",
+        "text": "选品"
+      },
+      {
+        "pagePath": "pages/more/index",
+        "text": "更多"
+      }
+    ]
+  },
+  "permission": {
+    "scope.writePhotosAlbum": {
+      "desc": "保存订单截图到相册"
+    }
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

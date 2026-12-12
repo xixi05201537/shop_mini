@@ -1,0 +1,26 @@
+.tabs { display: flex; gap: 8rpx; padding: 16rpx 32rpx; }
+.tab {
+  flex: 1; text-align: center; padding: 18rpx 0; border-radius: 18rpx;
+  font-size: 26rpx; font-weight: 600; color: #5b414d;
+  background: #fff; border: 1rpx solid #f0dde3;
+}
+.tab.on { background: #2a1620; border-color: #2a1620; color: #fff; }
+.row { padding: 24rpx 26rpx; display: flex; }
+.row + .row { border-top: 1rpx solid #f0dde3; }
+.row-hover { background: #fdf6f9; }
+.row-main { flex: 1; min-width: 0; }
+.row-l1 { display: flex; align-items: center; gap: 12rpx; }
+.row-no { font-size: 26rpx; font-weight: 700; }
+.row-amount { margin-left: auto; font-size: 30rpx; font-weight: 700; }
+.row-desc { display: block; font-size: 24rpx; color: #5b414d; margin-top: 8rpx; }
+.row-meta { margin-top: 8rpx; }
+.row-meta text { font-size: 22rpx; color: #8b7580; }
+.file { display: flex; align-items: center; gap: 16rpx; padding: 24rpx 26rpx; }
+.file + .file { border-top: 1rpx solid #f0dde3; }
+.file-main { flex: 1; min-width: 0; }
+.file-name { display: block; font-size: 26rpx; font-weight: 600; }
+.file-meta { display: flex; gap: 16rpx; margin-top: 6rpx; }
+.file-meta text { font-size: 21rpx; color: #8b7580; }
+.file-act { font-size: 23rpx; color: #a62660; font-weight: 600; flex: none; }
+.confirm-card, .error-card { padding: 40rpx 32rpx; }
+.error-title { font-size: 28rpx; font-weight: 700; color: #a02230; }

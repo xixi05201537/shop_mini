@@ -1,0 +1,275 @@
+/* ============================================================
+   登录页
+   视觉沿用 app.wxss 的「暖纸墨粉」令牌，不新增色值。
+   结构：品牌头 → 登录卡 → 服务器设置（吸底）
+   ============================================================ */
+
+.login {
+  min-height: 100vh;
+  padding: calc(env(safe-area-inset-top) + 96rpx) 48rpx calc(28rpx + env(safe-area-inset-bottom));
+  /* 两团柔光撑开纸感背景，主色只在右上角轻轻带一下 */
+  background:
+    radial-gradient(circle at 88% 6%, rgba(166, 38, 96, 0.13), transparent 42%),
+    radial-gradient(circle at 8% 96%, rgba(226, 167, 46, 0.12), transparent 44%),
+    var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== 品牌头 ===== */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-bottom: 64rpx;
+  padding-left: 4rpx;
+}
+.brand-mark {
+  flex: none;
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 24rpx;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 800;
+  text-align: center;
+  line-height: 80rpx;
+  letter-spacing: -0.02em;
+  box-shadow: 0 16rpx 32rpx -12rpx rgba(138, 31, 80, 0.6);
+}
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-name {
+  font-size: 42rpx;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.2;
+}
+.brand-sub {
+  font-size: 23rpx;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  margin-top: 2rpx;
+}
+
+/* ===== 登录卡 ===== */
+.panel {
+  padding: 48rpx 40rpx 44rpx;
+  border-radius: 36rpx;
+  box-shadow: 0 2rpx 4rpx rgba(42, 22, 32, 0.03), 0 30rpx 64rpx -36rpx rgba(138, 31, 80, 0.4);
+}
+.panel-title {
+  display: block;
+  font-size: 46rpx;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.panel-sub {
+  display: block;
+  font-size: 25rpx;
+  color: var(--muted);
+  margin: 10rpx 0 8rpx;
+  line-height: 1.55;
+}
+
+/* ===== 表单 ===== */
+/* 登录页两个字段是独立卡片块，不要全局那条 .field + .field 分隔线 */
+.field { margin-top: 32rpx; padding: 0; }
+.field + .field { border-top: 0; }
+.field-label {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 700;
+  color: var(--accent-ink);
+  margin-bottom: 12rpx;
+  letter-spacing: 0.02em;
+}
+.input {
+  width: 100%;
+  height: 96rpx;
+  padding: 0 26rpx;
+  border: 1rpx solid var(--line-strong);
+  border-radius: 22rpx;
+  background: var(--surface);
+  font-size: 29rpx;
+  color: var(--ink);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.input:focus {
+  border-color: #dda3bd;
+  box-shadow: 0 0 0 6rpx rgba(166, 38, 96, 0.07);
+}
+.ph { color: var(--faint); }
+
+.code-input {
+  letter-spacing: 0.5em;
+  font-size: 42rpx;
+  font-weight: 700;
+  text-align: center;
+  padding-left: 0.5em;
+}
+
+/* ===== 错误 ===== */
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+  margin-top: 24rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 20rpx;
+  background: var(--bad-bg);
+  color: var(--bad-ink);
+  font-size: 24rpx;
+  line-height: 1.55;
+}
+.error::before {
+  content: '';
+  flex: none;
+  width: 8rpx;
+  height: 8rpx;
+  margin-top: 14rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ===== 主按钮 ===== */
+.submit {
+  /* button 默认宽度按内容收缩，不写 width 会缩成中间一条 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100rpx;
+  margin-top: 40rpx;
+  padding: 0;
+  border: 0;
+  border-radius: 26rpx;
+  background: var(--accent-grad);
+  color: #fff;
+  font-size: 31rpx;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  box-shadow: 0 20rpx 40rpx -20rpx rgba(138, 31, 80, 0.75);
+}
+.submit::after { border: 0; }
+.submit:active { transform: translateY(1rpx); opacity: 0.94; }
+.submit[disabled] { opacity: 0.55; box-shadow: none; }
+
+.link-row {
+  margin-top: 32rpx;
+  text-align: center;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 8rpx;
+}
+
+/* ===== 服务器设置（吸底） ===== */
+.server {
+  margin-top: auto;
+  padding-top: 64rpx;
+}
+.server-line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 10rpx;
+}
+.server-label {
+  font-size: 24rpx;
+  color: var(--muted);
+}
+.server-text {
+  display: block;
+  font-size: 22rpx;
+  color: var(--faint);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.server-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: auto;
+  min-height: 60rpx;
+  height: 60rpx;
+  line-height: 1;
+  padding: 0 30rpx;
+  margin: 0;
+  border: 0;
+  border-radius: 999rpx;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 23rpx;
+  font-weight: 700;
+}
+.server-edit::after { border: 0; }
+.server-edit:active { background: #f7dce8; }
+
+/* ===== 服务器设置面板 ===== */
+.server-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(42, 22, 32, 0.42);
+  display: flex;
+  align-items: flex-end;
+}
+.server-panel {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border-radius: 36rpx 36rpx 0 0;
+  padding: 40rpx 32rpx calc(32rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -24rpx 60rpx -32rpx rgba(42, 22, 32, 0.35);
+}
+.panel-title-sm {
+  display: block;
+  font-size: 34rpx;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.server-desc {
+  display: block;
+  font-size: 24rpx;
+  color: var(--muted);
+  margin: 10rpx 0 8rpx;
+  line-height: 1.6;
+}
+.server-tips {
+  margin-top: 24rpx;
+  padding: 22rpx 24rpx;
+  background: var(--surface-2);
+  border-radius: 20rpx;
+}
+.tip-line {
+  display: block;
+  font-size: 22rpx;
+  color: var(--muted);
+  line-height: 1.8;
+}
+/* grid 两等分：不受 flex 内容宽度影响，窄屏也不会溢出去 */
+.server-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-top: 32rpx;
+  width: 100%;
+  box-sizing: border-box;
+}
+.server-actions .btn {
+  width: auto;
+  min-width: 0;
+  padding: 0 12rpx;
+  font-size: 27rpx;
+  white-space: nowrap;
+  overflow: hidden;
+}
