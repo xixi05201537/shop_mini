@@ -2,6 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const ledger = require('../miniprogram/utils/simple');
 
+test('简单记按北京时间跨月', () => {
+  assert.equal(ledger.today(Date.parse('2026-07-31T15:59:59Z')), '2026-07-31');
+  assert.equal(ledger.today(Date.parse('2026-07-31T16:00:00Z')), '2026-08-01');
+});
+
 test('双币按后端换算金额汇总，保留原币', () => {
   const view = ledger.summarize([{ date: '2026-12-12', currency: 'USD', original: -100, value: -720 }], [[], []], 'CNY');
   assert.equal(view.expense, '7.20');

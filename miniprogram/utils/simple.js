@@ -3,9 +3,8 @@ const defaults = [
   ['销售收入', '退款', '补贴', '其他收入'],
 ];
 
-function today() {
-  const date = new Date();
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+function today(now = Date.now()) {
+  return new Date(now + 8 * 3600000).toISOString().slice(0, 10);
 }
 
 function cents(amount) {

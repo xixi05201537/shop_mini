@@ -10,7 +10,7 @@
   <view wx:if="{{loading}}" class="skeleton" style="height:240rpx"></view>
   <view wx:elif="{{error}}" class="card card-pad">{{error}} · 下拉重试</view>
   <block wx:else>
-    <view class="row"><text class="sub">{{rateText}}</text>
+    <view class="row"><view class="sub"><view>北京时间（UTC+8）</view>{{rateText}}</view>
       <view class="seg">
         <text class="{{display === 'CNY' ? 'active' : ''}}" data-currency="CNY" bindtap="switchCurrency">¥ 人民币</text>
         <text class="{{display === 'USD' ? 'active' : ''}}" data-currency="USD" bindtap="switchCurrency">$ 美元</text>
