@@ -21,7 +21,7 @@ function summarize(entries, tags, display = 'CNY') {
   const grouped = new Map();
   let income = 0;
   let expense = 0;
-  entries.forEach(({ id, date, tag, note, value, currency = display, original = value }) => {
+  entries.forEach(({ id, date, time, tag, note, value, currency = display, original = value }) => {
     if (!grouped.has(date)) grouped.set(date, { date, income: 0, expense: 0, rows: [] });
     const day = grouped.get(date);
     if (original > 0) {
@@ -31,7 +31,7 @@ function summarize(entries, tags, display = 'CNY') {
       day.expense -= value;
       expense -= value;
     }
-    day.rows.push({ id, tag, note: [note, currency !== display ? '原币 ' + currency + ' ' + money(Math.abs(original)) : ''].filter(Boolean).join(' · '), incoming: original > 0, amount: (original > 0 ? '+' : '') + money(value) });
+    day.rows.push({ id, tag, note: [time, note, currency !== display ? '原币 ' + currency + ' ' + money(Math.abs(original)) : ''].filter(Boolean).join(' · '), incoming: original > 0, amount: (original > 0 ? '+' : '') + money(value) });
   });
   const days = Array.from(grouped.values());
   const maxIn = Math.max(1, ...days.map(day => day.income));
